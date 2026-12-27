@@ -186,6 +186,7 @@ function getDashboardData_(request) {
 
   const categoryCounts = { 'Reguler': 0, 'Paket Tipis': 0, 'Bulky': 0, 'Liquid': 0, 'MESIN': 0, 'KACA': 0, "AL QUR'AN": 0 };
   const statusSet = Object.create(null);
+  const stagingByKey = Object.create(null);
   let completeTimeRows = 0;
 
   baseOrders.forEach(function (order) {
@@ -194,7 +195,16 @@ function getDashboardData_(request) {
       if (categoryCounts[category] !== undefined) categoryCounts[category]++;
     });
     if (order.status) statusSet[order.status] = true;
+    const stagingName = String(order.staging || '').trim();
+    if (stagingName) {
+      const stagingKey = stagingName.toLowerCase();
+      if (!stagingByKey[stagingKey]) stagingByKey[stagingKey] = { name: stagingName, count: 0 };
+      stagingByKey[stagingKey].count++;
+    }
   });
+  const stagingOptions = Object.keys(stagingByKey)
+    .map(function (key) { return stagingByKey[key]; })
+    .sort(function (a, b) { return a.name.localeCompare(b.name, 'id'); });
 
   const opts = request && typeof request === 'object' ? request : {};
   const search = String(opts.search || '').trim().toLowerCase().slice(0, 120);
@@ -205,6 +215,12 @@ function getDashboardData_(request) {
   const checklistFilter = ['open', 'done', 'all'].indexOf(requestedChecklistFilter) >= 0
     ? requestedChecklistFilter : 'open';
   const bindedFilter = parseBindedFilter_(opts.bindedFilter);
+  const selectedStaging = String(opts.stagingFilter || '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120);
+  const selectedStagingKey = selectedStaging.toLowerCase();
   let page = Math.max(1, parseInt(opts.page, 10) || 1);
   const pageSize = Math.min(APP_CONFIG.pageSizeMax,
     Math.max(1, parseInt(opts.pageSize, 10) || APP_CONFIG.pageSizeDefault));
@@ -212,6 +228,7 @@ function getDashboardData_(request) {
   const filtered = baseOrders.filter(function (order) {
     if (!checklistFilterMatches_(checklistFilter, isOrderChecked_(checklistMap, order.id))) return false;
     if (!bindedFilterMatches_(bindedFilter, order.binded)) return false;
+    if (selectedStagingKey && String(order.staging || '').trim().toLowerCase() !== selectedStagingKey) return false;
     if (selectedCategory !== 'all' && order.categories.indexOf(selectedCategory) < 0) return false;
     if (selectedStatus && order.status !== selectedStatus) return false;
     if (search) {
@@ -273,6 +290,10 @@ function getDashboardData_(request) {
     checklistFilter: checklistFilter,
     checklistCounts: checklistCounts,
     bindedFilter: bindedFilter.token,
+    stagingFilter: selectedStaging
+      ? (stagingByKey[selectedStagingKey] ? stagingByKey[selectedStagingKey].name : selectedStaging)
+      : 'all',
+    stagingOptions: stagingOptions,
     page: page,
     pageSize: pageSize,
     pageCount: pageCount

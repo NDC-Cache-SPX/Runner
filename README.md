@@ -21,6 +21,7 @@ Tab lama dari alur sebelumnya (`RunnerSlots`, `RunnerAssignments`, `RunnerCheckl
 - Impor CSV membaca baris dengan `Binded Order Quantity` di atas 5.
 - Duplikat `Cache Order Task` di dalam satu file CSV diabaikan. Baris pertama yang dipakai; jumlah duplikat dikembalikan ke frontend.
 - Ukuran CSV maksimum 2 MB (backend dan frontend).
+- Filter `Staging Area` di toolbar membatasi daftar ke satu staging area. Pilihan disimpan di browser sehingga runner tetap fokus saat membuka ulang halaman. Daftar area diambil dari data aktif, lengkap dengan jumlah task, dan bisa digabung dengan filter lain (checklist, kategori, status, Binded Qty, pencarian).
 - Setiap centang menyimpan nama pengecek yang diisi di aplikasi (tersimpan di browser) di kolom `Diperiksa Oleh`. Jika nama kosong, backend memakai email pengguna Google yang sedang login; jika keduanya tidak tersedia, nilainya `Tidak diketahui`.
 - Semua waktu ditulis sebagai teks `yyyy-MM-dd HH:mm:ss` WIB. Data lama dengan jam satu digit dinormalkan saat dibaca dan dirapikan di spreadsheet.
 - Kategori dari `Task Remark`: `Reguler` (remark kosong), `Paket Tipis`, `Bulky`, `Liquid`, `MESIN`, `KACA`, `AL QUR'AN`. Huruf berulang dirapikan lebih dulu (`KAACCAA` → `KACA`). Toleransi salah ketik satu huruf hanya berlaku untuk kata target 5 huruf atau lebih, sehingga `KATA` tidak lagi dianggap `KACA`.
