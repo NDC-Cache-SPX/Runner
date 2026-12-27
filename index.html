@@ -6,23 +6,24 @@
   <meta name="theme-color" content="#0a9d5d">
   <meta name="description" content="Monitoring Cache Order Task untuk operasi Surabaya RDC">
   <title>Cache Order Task — Cache Ops</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a9d5d'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3ECO%3C/text%3E%3C/svg%3E">
   <style>
     :root{--green:#0a9d5d;--green-dark:#087a48;--ink:#17382a;--muted:#738078;--line:#e4ebe7;--bg:#f5f8f6;--panel:#fff;--soft:#eaf7ef;--shadow:0 8px 24px rgba(24,62,43,.055);--danger:#b42318;--warn:#916516}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-    .topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1360px)/2))}.brand{display:flex;align-items:center;gap:11px;font-weight:760;font-size:15px}.brand-icon{width:38px;height:38px;border-radius:12px;background:var(--green);display:grid;place-items:center;color:#fff;font-weight:850;letter-spacing:-1px}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:650;margin-top:2px;letter-spacing:.6px}.top-right{display:flex;align-items:center;gap:10px}.conn{display:flex;align-items:center;gap:7px;font-size:10px;color:#64736a;background:#f4f7f5;border-radius:20px;padding:7px 10px}.conn-dot{width:7px;height:7px;border-radius:50%;background:#a0aaa4}.conn.ready .conn-dot{background:#18a566}.conn.error .conn-dot{background:#d34436}.top-right a{font-size:10px;color:#607168;text-decoration:none}.top-right a:hover{text-decoration:underline}
+    .topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1360px)/2))}.brand{display:flex;align-items:center;gap:11px;font-weight:760;font-size:15px}.brand-icon{width:38px;height:38px;border-radius:12px;background:var(--green);display:grid;place-items:center;color:#fff;font-weight:850;letter-spacing:-1px}.brand small{display:block;color:var(--muted);font-size:12px;font-weight:650;margin-top:2px;letter-spacing:.6px}.top-right{display:flex;align-items:center;gap:10px}.conn{display:flex;align-items:center;gap:7px;font-size:12px;color:#64736a;background:#f4f7f5;border-radius:20px;padding:7px 10px}.conn-dot{width:7px;height:7px;border-radius:50%;background:#a0aaa4}.conn.ready .conn-dot{background:#18a566}.conn.error .conn-dot{background:#d34436}.top-right a{font-size:12px;color:#607168;text-decoration:none}.top-right a:hover{text-decoration:underline}
     main{max-width:1360px;margin:0 auto;padding:25px 0 42px}.title-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}h1{font-size:28px;letter-spacing:-.7px;margin:0 0 5px;font-weight:790}.subtitle{color:var(--muted);margin:0;font-size:13px}.primary,.secondary,.pager button{border:0;border-radius:10px;font:700 12px inherit;cursor:pointer;transition:.15s ease}.primary{color:#fff;background:var(--green);padding:11px 15px;white-space:nowrap;box-shadow:0 3px 9px #0a9d5d24}.primary:hover{background:var(--green-dark)}.primary:disabled{opacity:.55;cursor:wait}.secondary{background:#fff;border:1px solid var(--line);color:#52675c;padding:9px 12px}.secondary:hover{border-color:#9ac9aa;background:#fafffb}
-    .rule{display:flex;gap:13px;align-items:flex-start;background:linear-gradient(110deg,#eaf8ef,#f5fbf7);border:1px solid #d6eddf;border-radius:13px;padding:14px 17px;margin-bottom:15px}.rule-icon{flex:none;width:34px;height:34px;border-radius:10px;background:#d5f1df;color:var(--green-dark);display:grid;place-items:center;font-size:18px;font-weight:800}.rule-title{font-weight:760;margin:0 0 4px;font-size:13px}.rule-copy{margin:0;color:#52675c;line-height:1.5;font-size:11px}.rule-copy strong{color:#214a34}.rule-note{font-size:10px;color:#718078;margin-top:5px}
-    .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 16px;box-shadow:var(--shadow);min-height:84px}.stat-label{color:var(--muted);font-size:11px;font-weight:660;display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}.stat-value{font-size:23px;font-weight:790;letter-spacing:-.4px;margin:5px 0 1px}.stat-sub{font-size:10px;color:#8a958e}
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.card-head{display:flex;align-items:center;justify-content:space-between;padding:15px 18px 8px;gap:10px}.card-heading{min-width:0}.card-actions{display:flex;align-items:center;gap:8px;flex:none}.refresh-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.refresh-btn:disabled{opacity:.62;cursor:wait}.refresh-icon{display:inline-block;font-size:15px;line-height:1}.refresh-btn.is-refreshing .refresh-icon{animation:refreshSpin .8s linear infinite}.refresh-meta{margin-top:3px;font-size:9px;color:var(--muted)}@keyframes refreshSpin{to{transform:rotate(360deg)}}.card-title{font-size:16px;font-weight:770;margin:0 0 3px}.card-sub{font-size:10px;color:var(--muted)}.active-filter{display:inline-flex;align-items:center;gap:7px;border-radius:30px;background:#edf8f1;color:var(--green-dark);padding:7px 10px;font-weight:700;font-size:10px;white-space:nowrap}.active-filter b{width:7px;height:7px;border-radius:50%;background:var(--green)}
-    .toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:8px 18px 13px}.search{height:37px;display:flex;align-items:center;gap:8px;border:1px solid #dfe7e2;border-radius:9px;padding:0 11px;flex:1 1 235px;max-width:345px;color:#8a968e}.search input{border:0;outline:0;min-width:0;width:100%;font:inherit;font-size:11px;color:var(--ink);background:transparent}.toolbar select{height:37px;border:1px solid #dfe7e2;border-radius:9px;background:#fff;padding:0 10px;color:#44574d;font:inherit;font-size:11px;min-width:120px}.sort-pill{display:flex;align-items:center;gap:6px;height:37px;border:1px solid #dfe7e2;border-radius:9px;padding:0 10px;color:#3e5948;font-size:10px;font-weight:690;white-space:nowrap}.sort-arrow{color:var(--green);font-size:15px;font-weight:800}.filter-tabs{display:flex;align-items:center;gap:5px;padding:3px;background:#f1f5f2;border-radius:10px;overflow-x:auto;max-width:100%}.filter-btn{border:0;background:transparent;border-radius:8px;color:#64736a;padding:8px 10px;font:650 10px inherit;white-space:nowrap;cursor:pointer}.filter-btn.active{background:#fff;color:var(--green-dark);box-shadow:0 1px 5px rgba(28,65,45,.10)}.filter-btn:focus-visible,.primary:focus-visible,.secondary:focus-visible,.pager button:focus-visible{outline:2px solid #57b985;outline-offset:2px}.filter-btn .count{opacity:.68;font-weight:600;margin-left:3px}.toolbar-count{margin-left:auto;color:#7d8a82;font-size:10px;white-space:nowrap}
-    .table-scroll{overflow-x:auto;border-top:1px solid var(--line)}table{border-collapse:collapse;min-width:1220px;width:100%;font-size:11px}thead{background:#f7faf8}th{text-align:left;color:#66756c;font-size:9px;font-weight:730;letter-spacing:.2px;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th.binded-head{color:var(--green-dark)}td{padding:11px 10px;border-bottom:1px solid #edf1ee;white-space:nowrap;color:#3b4d43}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfb}.id-cell{color:#07864f;font-weight:760;letter-spacing:.1px}.num{font-variant-numeric:tabular-nums;color:#4a5b51}.binded-num{font-weight:780;color:var(--green-dark)}.operator{max-width:148px;overflow:hidden;text-overflow:ellipsis}.time{color:#637169;font-variant-numeric:tabular-nums}.status{padding:5px 8px;border-radius:20px;font-size:9px;font-weight:760;display:inline-block}.status.packed{background:#e9f7ef;color:var(--green-dark)}.status.other{background:#f1f4f2;color:#647169}.category-tag{display:inline-block;margin-right:3px;padding:4px 7px;border-radius:16px;font-size:9px;font-weight:720;white-space:nowrap}.tag-thin{background:#fff6e7;color:#946315}.tag-bulky{background:#f2edff;color:#6747a5}.tag-liquid{background:#e8f4ff;color:#276892}.tag-regular{background:#edf2ef;color:#52675c}.tag-mesin{background:#fff4df;color:#946315}.tag-kaca{background:#e8f4ff;color:#276892}.tag-quran{background:#f1ecff;color:#6747a5}.tag-neutral{background:#f1f4f2;color:#647169}.check-cell{text-align:center}.check-wrap{display:inline-flex;cursor:pointer;align-items:center;justify-content:center;gap:6px}.check-wrap input{accent-color:var(--green);width:16px;height:16px;margin:0}.check-wrap input:disabled{opacity:.55;cursor:wait}
-    .mobile-list{display:none}.empty{padding:35px 18px;text-align:center;color:#6c7a71;font-size:12px}.empty strong{display:block;color:#304c3a;font-size:14px;margin-bottom:5px}.table-foot{display:flex;justify-content:space-between;align-items:center;padding:11px 18px;background:#fcfdfc;border-top:1px solid var(--line);color:#7b8981;font-size:10px;gap:12px}.foot-note{display:flex;gap:8px;align-items:center;line-height:1.35}.foot-icon{color:var(--green);font-size:13px}.pager{display:flex;align-items:center;gap:6px}.pager button{padding:7px 10px;border:1px solid #e2e9e4;background:#fff;color:#52675c;font-size:10px}.pager button:hover:not(:disabled){background:#edf8f1;border-color:#d7efe0;color:var(--green-dark)}.pager button:disabled{opacity:.45;cursor:default}.pager span{padding:0 5px;white-space:nowrap}
-    .notice{display:none;border:1px solid #f1d2ac;background:#fff8ed;color:#73521d;border-radius:10px;padding:10px 13px;margin:0 18px 12px;font-size:11px;line-height:1.45}.notice.show{display:block}.notice.error{border-color:#f0c8c5;background:#fff3f2;color:#8a251c}.notice a{color:inherit;font-weight:700}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#18382a;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:11px;display:none;z-index:10;max-width:min(92vw,520px)}.hidden{display:none!important}.file-label{display:inline-flex;align-items:center;gap:7px}.loading{padding:24px;text-align:center;color:#728078;font-size:11px}.preview-note{margin-top:10px;color:#89958e;font-size:9px;text-align:right}
-    .checklist-filter-wrap{flex:1 1 100%;display:flex;align-items:center;gap:9px;min-width:0}.checklist-filter-tabs{display:flex;align-items:center;gap:5px;padding:3px;background:#eaf7ef;border:1px solid #d7ecde;border-radius:10px;overflow-x:auto;max-width:100%}.checklist-btn{border:0;background:transparent;border-radius:8px;color:#52705e;padding:8px 11px;font:650 10px inherit;white-space:nowrap;cursor:pointer}.checklist-btn.active{background:#fff;color:var(--green-dark);box-shadow:0 1px 5px rgba(28,65,45,.10)}.checklist-btn:focus-visible{outline:2px solid #57b985;outline-offset:2px}.checklist-btn .count{opacity:.7;font-weight:650;margin-left:3px}.checklist-filter-hint{font-size:9px;color:#7a8980;line-height:1.4}
-    .binded-filter-panel{flex:1 1 100%;display:grid;gap:7px;padding:9px 11px;background:#f9fbfa;border:1px solid #e5ece7;border-radius:10px;min-width:0}.binded-filter-heading{display:flex;align-items:baseline;gap:8px}.binded-filter-heading strong{font-size:10px;color:#425a4a}.binded-filter-heading span,.binded-filter-note{font-size:8px;color:#7a8980;line-height:1.4}.binded-filter-controls{display:flex;align-items:flex-end;gap:7px;flex-wrap:wrap}.binded-mode-label,.binded-control-group>label{display:grid;gap:4px;font-size:8px;color:#68776e}.binded-mode-label select,.binded-control-group input{height:32px;min-width:135px;padding:0 8px;border:1px solid #dfe7e2;border-radius:7px;background:#fff;color:#40574a;font:inherit;font-size:9px}.binded-control-group{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}.binded-control-group label{display:grid;gap:4px;font-size:8px;color:#68776e}.binded-control-group input{min-width:75px;width:80px}.binded-to{font-size:9px;color:#78857d;padding-bottom:9px}.binded-apply,.binded-reset{height:32px;padding:0 9px;font-size:8px}.binded-example{font-size:8px;color:var(--green-dark);padding-bottom:8px;white-space:nowrap}.binded-presets{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:8px;color:#7a8980}.binded-presets button{border:1px solid #dbe9df;background:#fff;color:#286844;border-radius:14px;padding:4px 8px;font:700 8px inherit;cursor:pointer}.binded-presets button:hover{background:#edf8f1}.binded-filter-note{font-size:8px}.binded-filter-summary{font-weight:750;color:#35694a}.binded-filter-panel .hidden{display:none!important}
+    .rule{display:flex;gap:13px;align-items:flex-start;background:linear-gradient(110deg,#eaf8ef,#f5fbf7);border:1px solid #d6eddf;border-radius:13px;padding:14px 17px;margin-bottom:15px}.rule-icon{flex:none;width:34px;height:34px;border-radius:10px;background:#d5f1df;color:var(--green-dark);display:grid;place-items:center;font-size:18px;font-weight:800}.rule-title{font-weight:760;margin:0 0 4px;font-size:13px}.rule-copy{margin:0;color:#52675c;line-height:1.5;font-size:12px}.rule-copy strong{color:#214a34}.rule-note{font-size:12px;color:#718078;margin-top:5px}
+    .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 16px;box-shadow:var(--shadow);min-height:84px}.stat-label{color:var(--muted);font-size:12px;font-weight:660;display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}.stat-value{font-size:23px;font-weight:790;letter-spacing:-.4px;margin:5px 0 1px}.stat-sub{font-size:12px;color:#8a958e}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.card-head{display:flex;align-items:center;justify-content:space-between;padding:15px 18px 8px;gap:10px}.card-heading{min-width:0}.card-actions{display:flex;align-items:center;gap:8px;flex:none}.refresh-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.refresh-btn:disabled{opacity:.62;cursor:wait}.refresh-icon{display:inline-block;font-size:15px;line-height:1}.refresh-btn.is-refreshing .refresh-icon{animation:refreshSpin .8s linear infinite}.refresh-meta{margin-top:3px;font-size:11px;color:var(--muted)}@keyframes refreshSpin{to{transform:rotate(360deg)}}.card-title{font-size:16px;font-weight:770;margin:0 0 3px}.card-sub{font-size:12px;color:var(--muted)}.active-filter{display:inline-flex;align-items:center;gap:7px;border-radius:30px;background:#edf8f1;color:var(--green-dark);padding:7px 10px;font-weight:700;font-size:12px;white-space:nowrap}.active-filter b{width:7px;height:7px;border-radius:50%;background:var(--green)}
+    .toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:8px 18px 13px}.search{height:37px;display:flex;align-items:center;gap:8px;border:1px solid #dfe7e2;border-radius:9px;padding:0 11px;flex:1 1 235px;max-width:345px;color:#8a968e}.search input{border:0;outline:0;min-width:0;width:100%;font:inherit;font-size:12px;color:var(--ink);background:transparent}.toolbar select{height:37px;border:1px solid #dfe7e2;border-radius:9px;background:#fff;padding:0 10px;color:#44574d;font:inherit;font-size:12px;min-width:120px}.sort-pill{display:inline-flex;align-items:center;gap:6px;height:37px;padding:0 2px;color:#5a6d62;font-size:12px;font-weight:600;white-space:nowrap}.sort-arrow{color:var(--green);font-size:15px;font-weight:800}.filter-tabs{display:flex;align-items:center;gap:5px;padding:3px;background:#f1f5f2;border-radius:10px;overflow-x:auto;max-width:100%}.filter-btn{border:0;background:transparent;border-radius:8px;color:#64736a;padding:8px 10px;font:650 12px inherit;white-space:nowrap;cursor:pointer}.filter-btn.active{background:#fff;color:var(--green-dark);box-shadow:0 1px 5px rgba(28,65,45,.10)}.filter-btn:focus-visible,.primary:focus-visible,.secondary:focus-visible,.pager button:focus-visible{outline:2px solid #57b985;outline-offset:2px}.filter-btn .count{opacity:.68;font-weight:600;margin-left:3px}.toolbar-count{margin-left:auto;color:#7d8a82;font-size:12px;white-space:nowrap}
+    .table-scroll{overflow:auto;max-height:min(72vh,760px);border-top:1px solid var(--line)}table{border-collapse:collapse;min-width:1140px;width:100%;font-size:12px}thead{background:#f7faf8}th{position:sticky;top:0;z-index:2;background:#f7faf8;text-align:left;color:#66756c;font-size:11px;font-weight:730;letter-spacing:.2px;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}thead th:first-child{z-index:3;background:#f7faf8}tbody tr:hover td:first-child{background:#fbfdfb}th.binded-head{color:var(--green-dark)}td{padding:11px 10px;border-bottom:1px solid #edf1ee;white-space:nowrap;color:#3b4d43}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfb}.id-cell{color:#07864f;font-weight:760;letter-spacing:.1px}.num{font-variant-numeric:tabular-nums;color:#4a5b51}.binded-num{font-weight:780;color:var(--green-dark)}.operator{max-width:148px;overflow:hidden;text-overflow:ellipsis}.time{color:#637169;font-variant-numeric:tabular-nums}.status{padding:5px 8px;border-radius:20px;font-size:11px;font-weight:760;display:inline-block}.status.packed{background:#e9f7ef;color:var(--green-dark)}.status.other{background:#f1f4f2;color:#647169}.category-tag{display:inline-block;margin-right:3px;padding:4px 7px;border-radius:16px;font-size:11px;font-weight:720;white-space:nowrap}.tag-thin{background:#fff6e7;color:#946315}.tag-bulky{background:#f2edff;color:#6747a5}.tag-liquid{background:#e8f4ff;color:#276892}.tag-regular{background:#edf2ef;color:#52675c}.tag-mesin{background:#fff4df;color:#946315}.tag-kaca{background:#e8f4ff;color:#276892}.tag-quran{background:#f1ecff;color:#6747a5}.tag-neutral{background:#f1f4f2;color:#647169}.check-cell{text-align:center}.check-wrap{display:inline-flex;cursor:pointer;align-items:center;justify-content:center;gap:6px}.check-wrap input{accent-color:var(--green);width:16px;height:16px;margin:0}.check-wrap input:disabled{opacity:.55;cursor:wait}.check-by{font-size:11px;color:#6c7b72;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+    .mobile-list{display:none}.empty{padding:35px 18px;text-align:center;color:#6c7a71;font-size:12px}.empty strong{display:block;color:#304c3a;font-size:14px;margin-bottom:5px}.table-foot{display:flex;justify-content:space-between;align-items:center;padding:11px 18px;background:#fcfdfc;border-top:1px solid var(--line);color:#7b8981;font-size:12px;gap:12px}.foot-note{display:flex;gap:8px;align-items:center;line-height:1.35}.foot-icon{color:var(--green);font-size:13px}.pager{display:flex;align-items:center;gap:6px}.pager button{padding:7px 10px;border:1px solid #e2e9e4;background:#fff;color:#52675c;font-size:12px}.pager button:hover:not(:disabled){background:#edf8f1;border-color:#d7efe0;color:var(--green-dark)}.pager button:disabled{opacity:.45;cursor:default}.pager span{padding:0 5px;white-space:nowrap}.pager-jump{display:inline-flex;align-items:center;gap:5px}.pager-jump input{width:56px;height:30px;border:1px solid #e2e9e4;border-radius:7px;text-align:center;font:inherit;font-size:11px;color:#3b4d43;padding:0 4px}
+    .notice{display:none;border:1px solid #f1d2ac;background:#fff8ed;color:#73521d;border-radius:10px;padding:10px 13px;margin:0 18px 12px;font-size:12px;line-height:1.45}.notice.show{display:block}.notice.error{border-color:#f0c8c5;background:#fff3f2;color:#8a251c}.notice a{color:inherit;font-weight:700}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#18382a;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12px;display:none;align-items:center;gap:12px;z-index:30;max-width:min(92vw,560px)}.toast.show{display:flex}.toast-action{border:0;border-radius:7px;background:#fff;color:#0a6b40;font:700 12px inherit;padding:6px 10px;cursor:pointer;flex:none}.toast-action:hover{background:#e6f7ee}.modal-backdrop{position:fixed;inset:0;background:rgba(16,38,28,.46);display:none;align-items:center;justify-content:center;padding:16px;z-index:25}.modal-backdrop.show{display:flex}.modal{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.22)}.modal h3{margin:0 0 8px;font-size:16px}.modal p{margin:0 0 8px;color:#46594f;font-size:12px;line-height:1.5}.modal .modal-file{background:#f5f8f6;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-weight:700;color:#17382a;word-break:break-all}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.hidden{display:none!important}.file-label{display:inline-flex;align-items:center;gap:7px}.loading{padding:24px;text-align:center;color:#728078;font-size:12px}.preview-note{margin-top:10px;color:#89958e;font-size:11px;text-align:right}
+    .checklist-filter-wrap{flex:1 1 100%;display:flex;align-items:center;gap:9px;min-width:0}.checklist-filter-tabs{display:flex;align-items:center;gap:5px;padding:3px;background:#eaf7ef;border:1px solid #d7ecde;border-radius:10px;overflow-x:auto;max-width:100%}.checklist-btn{border:0;background:transparent;border-radius:8px;color:#52705e;padding:8px 11px;font:650 12px inherit;white-space:nowrap;cursor:pointer}.checklist-btn.active{background:#fff;color:var(--green-dark);box-shadow:0 1px 5px rgba(28,65,45,.10)}.checklist-btn:focus-visible{outline:2px solid #57b985;outline-offset:2px}.checklist-btn .count{opacity:.7;font-weight:650;margin-left:3px}.checklist-filter-hint{font-size:11px;color:#7a8980;line-height:1.4}
+    .binded-toggle{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.binded-toggle .bind-state{font-weight:800;color:var(--green-dark)}.binded-toggle[aria-expanded="true"]{border-color:#9ac9aa;background:#f0faf4;color:var(--green-dark)}.binded-filter-panel.collapsed{display:none}.binded-filter-panel{flex:1 1 100%;display:grid;gap:7px;padding:9px 11px;background:#f9fbfa;border:1px solid #e5ece7;border-radius:10px;min-width:0}.binded-filter-heading{display:flex;align-items:baseline;gap:8px}.binded-filter-heading strong{font-size:12px;color:#425a4a}.binded-filter-heading span,.binded-filter-note{font-size:11px;color:#7a8980;line-height:1.4}.binded-filter-controls{display:flex;align-items:flex-end;gap:7px;flex-wrap:wrap}.binded-mode-label,.binded-control-group>label{display:grid;gap:4px;font-size:11px;color:#68776e}.binded-mode-label select,.binded-control-group input{height:32px;min-width:135px;padding:0 8px;border:1px solid #dfe7e2;border-radius:7px;background:#fff;color:#40574a;font:inherit;font-size:11px}.binded-control-group{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}.binded-control-group label{display:grid;gap:4px;font-size:11px;color:#68776e}.binded-control-group input{min-width:75px;width:80px}.binded-to{font-size:11px;color:#78857d;padding-bottom:9px}.binded-apply,.binded-reset{height:32px;padding:0 9px;font-size:11px}.binded-example{font-size:11px;color:var(--green-dark);padding-bottom:8px;white-space:nowrap}.binded-presets{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:#7a8980}.binded-presets button{border:1px solid #dbe9df;background:#fff;color:#286844;border-radius:14px;padding:4px 8px;font:700 11px inherit;cursor:pointer}.binded-presets button:hover{background:#edf8f1}.binded-filter-note{font-size:11px}.binded-filter-summary{font-weight:750;color:#35694a}.binded-filter-panel .modal-backdrop{position:fixed;inset:0;background:rgba(16,38,28,.46);display:none;align-items:center;justify-content:center;padding:16px;z-index:25}.modal-backdrop.show{display:flex}.modal{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.22)}.modal h3{margin:0 0 8px;font-size:16px}.modal p{margin:0 0 8px;color:#46594f;font-size:12px;line-height:1.5}.modal .modal-file{background:#f5f8f6;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-weight:700;color:#17382a;word-break:break-all}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.hidden{display:none!important}
     @media(max-width:1400px){main{margin:0 22px}}
-    @media(max-width:760px){.card-head{flex-wrap:wrap}.card-heading{flex:1 1 100%}.card-actions{width:100%;justify-content:space-between}.refresh-btn{padding:7px 9px;font-size:9px}.refresh-meta{font-size:8px}.topbar{height:58px;padding:0 14px}.brand{font-size:13px;gap:8px}.brand-icon{width:34px;height:34px;border-radius:10px}.brand small{font-size:9px}.top-right a{display:none}.conn{font-size:9px;padding:6px 8px}main{margin:0;padding:17px 12px 28px}.title-row{align-items:center;margin-bottom:13px}h1{font-size:23px;margin-bottom:4px}.subtitle{font-size:11px;max-width:265px;line-height:1.4}.primary{padding:9px 10px;font-size:10px}.rule{padding:12px;gap:10px;margin-bottom:12px}.rule-icon{width:30px;height:30px;border-radius:9px;font-size:15px}.rule-title{font-size:11px}.rule-copy{font-size:10px}.rule-note{font-size:9px;line-height:1.4}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.stat{padding:10px 11px;min-height:72px;border-radius:11px}.stat:last-child{grid-column:auto;min-height:72px}.stat-label{font-size:9px;gap:6px}.dot{width:7px;height:7px}.stat-value{font-size:20px;margin:3px 0 0}.stat-sub{font-size:9px}.card{border-radius:12px}.card-head{padding:13px 13px 8px;align-items:flex-start;gap:8px}.card-title{font-size:14px}.card-sub{font-size:9px;line-height:1.4}.active-filter{font-size:9px;padding:6px 7px}.toolbar{padding:7px 12px 11px;gap:7px}.search{flex-basis:100%;max-width:none;height:37px}.toolbar select{flex:1;min-width:0;height:36px;font-size:10px}.sort-pill{height:36px;padding:0 8px;font-size:9px}.binded-filter-panel{order:4;width:100%;padding:9px}.binded-filter-heading{display:block}.binded-filter-heading span{display:block;margin-top:2px}.binded-filter-controls{align-items:flex-end}.binded-mode-label{flex:1 1 100%}.binded-mode-label select{width:100%}.binded-control-group{width:100%}.binded-control-group label{flex:0 0 70px}.binded-control-group input{width:100%;min-width:0}.binded-control-group .binded-apply{flex:1}.binded-reset{margin-left:auto}.binded-filter-note{font-size:8px}.checklist-filter-wrap{order:3;display:block;width:100%}.checklist-filter-tabs{width:100%;justify-content:space-between}.checklist-btn{flex:1;padding:8px 7px;font-size:9px}.checklist-filter-hint{margin:5px 2px 0;font-size:8px}.filter-tabs{order:4;width:100%;justify-content:flex-start}.filter-btn{padding:8px 9px;font-size:9px}.toolbar-count{order:5;margin-left:0;width:100%;font-size:9px}.table-scroll{display:none}.mobile-list{display:grid;gap:9px;padding:0 10px 10px}.mobile-card{border:1px solid #e8eeea;border-radius:11px;padding:11px;background:#fff}.m-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}.m-id{font-size:11px;line-height:1.35;color:var(--green-dark);font-weight:780;word-break:break-word}.m-status{flex:none}.m-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.m-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.m-metric{background:#f7faf8;border-radius:8px;padding:7px 6px;min-width:0}.m-label{font-size:8px;color:#829087;margin-bottom:4px}.m-value{font-size:10px;font-weight:700;color:#41564a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m-value.emph{font-size:13px;color:var(--green-dark)}.m-person{margin-top:9px;font-size:9px;color:#53665b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m-time{display:flex;justify-content:space-between;gap:5px;margin-top:6px;font-size:8px;color:#748178}.m-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid #eef2ef}.m-remark{font-size:9px;color:#718078;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58%}.m-check{font-size:9px;color:#52675c;white-space:nowrap}.m-check input{width:15px;height:15px;vertical-align:middle;margin:0 3px 0 0;accent-color:var(--green)}.table-foot{padding:10px 12px;font-size:9px;align-items:flex-start;flex-direction:column}.foot-note{line-height:1.35}.preview-note{text-align:left;font-size:9px;line-height:1.45;margin-top:9px}.notice{margin:0 12px 10px}.pager{align-self:flex-end}}
-    @media(max-width:370px){.m-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.active-filter{display:none}.primary{font-size:9px;padding:8px}.sort-pill{font-size:8px}}
+    @media(max-width:760px){.card-head{flex-wrap:wrap}.card-heading{flex:1 1 100%}.card-actions{width:100%;justify-content:space-between}.refresh-btn{padding:7px 9px;font-size:11px}.refresh-meta{font-size:11px}.topbar{height:58px;padding:0 14px}.brand{font-size:13px;gap:8px}.brand-icon{width:34px;height:34px;border-radius:10px}.brand small{font-size:11px}.top-right a{display:inline;font-size:11px;max-width:92px;line-height:1.25;text-align:right}.conn{font-size:11px;padding:6px 8px}main{margin:0;padding:17px 12px 28px}.title-row{align-items:center;margin-bottom:13px}h1{font-size:23px;margin-bottom:4px}.subtitle{font-size:12px;max-width:265px;line-height:1.4}.primary{padding:9px 10px;font-size:12px}.rule{padding:12px;gap:10px;margin-bottom:12px}.rule-icon{width:30px;height:30px;border-radius:9px;font-size:15px}.rule-title{font-size:12px}.rule-copy{font-size:12px}.rule-note{font-size:11px;line-height:1.4}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.stat{padding:10px 11px;min-height:72px;border-radius:11px}.stat:last-child{grid-column:auto;min-height:72px}.stat-label{font-size:11px;gap:6px}.dot{width:7px;height:7px}.stat-value{font-size:20px;margin:3px 0 0}.stat-sub{font-size:11px}.card{border-radius:12px}.card-head{padding:13px 13px 8px;align-items:flex-start;gap:8px}.card-title{font-size:14px}.card-sub{font-size:11px;line-height:1.4}.active-filter{font-size:11px;padding:6px 7px}.toolbar{padding:7px 12px 11px;gap:7px}.search{flex-basis:100%;max-width:none;height:37px}.toolbar select{flex:1;min-width:0;height:36px;font-size:12px}.sort-pill{height:36px;padding:0 8px;font-size:11px}.binded-filter-panel{order:4;width:100%;padding:9px}.binded-filter-heading{display:block}.binded-filter-heading span{display:block;margin-top:2px}.binded-filter-controls{align-items:flex-end}.binded-mode-label{flex:1 1 100%}.binded-mode-label select{width:100%}.binded-control-group{width:100%}.binded-control-group label{flex:0 0 70px}.binded-control-group input{width:100%;min-width:0}.binded-control-group .binded-apply{flex:1}.binded-reset{margin-left:auto}.binded-filter-note{font-size:11px}.checklist-filter-wrap{order:3;display:block;width:100%}.checklist-filter-tabs{width:100%;justify-content:space-between}.checklist-btn{flex:1;padding:8px 7px;font-size:11px}.checklist-filter-hint{margin:5px 2px 0;font-size:11px}.filter-tabs{order:4;width:100%;justify-content:flex-start}.filter-btn{padding:8px 9px;font-size:11px}.toolbar-count{order:5;margin-left:0;width:100%;font-size:11px}.table-scroll{display:none}.mobile-list{display:grid;gap:9px;padding:0 10px 10px}.mobile-card{border:1px solid #e8eeea;border-radius:11px;padding:11px;background:#fff}.m-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}.m-id{font-size:12px;line-height:1.35;color:var(--green-dark);font-weight:780;word-break:break-word}.m-status{flex:none}.m-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.m-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.m-metric{background:#f7faf8;border-radius:8px;padding:7px 6px;min-width:0}.m-label{font-size:11px;color:#829087;margin-bottom:4px}.m-value{font-size:12px;font-weight:700;color:#41564a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m-value.emph{font-size:13px;color:var(--green-dark)}.m-person{margin-top:9px;font-size:11px;color:#53665b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m-time{display:flex;justify-content:space-between;gap:5px;margin-top:6px;font-size:11px;color:#748178}.m-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid #eef2ef}.m-remark{font-size:11px;color:#718078;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58%}.m-check{font-size:11px;color:#52675c;white-space:nowrap}.m-check input{width:15px;height:15px;vertical-align:middle;margin:0 3px 0 0;accent-color:var(--green)}.table-foot{padding:10px 12px;font-size:11px;align-items:flex-start;flex-direction:column}.foot-note{line-height:1.35}.preview-note{text-align:left;font-size:11px;line-height:1.45;margin-top:9px}.notice{margin:0 12px 10px}.pager{align-self:flex-end}}
+    @media(max-width:370px){.m-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.active-filter{display:none}.primary{font-size:11px;padding:8px}.sort-pill{font-size:11px}}
   </style>
 </head>
 <body>
@@ -37,8 +38,8 @@
     <input id="csvFile" type="file" accept=".csv,text/csv" class="hidden">
   </div>
   <section class="stats" aria-label="Ringkasan data">
-    <div class="stat"><div class="stat-label"><i class="dot" style="background:#54b880"></i>Complete Time terisi</div><div class="stat-value" id="statComplete">—</div><div class="stat-sub">task memiliki waktu selesai</div></div>
-    <div class="stat"><div class="stat-label"><i class="dot" style="background:#79b6d6"></i>Task pada tampilan</div><div class="stat-value" id="statVisible">—</div><div class="stat-sub" id="statVisibleSub">jumlah task yang tampil saat ini</div></div>
+    <div class="stat"><div class="stat-label"><i class="dot" style="background:#54b880"></i>Complete Time terisi</div><div class="stat-value" id="statComplete">—</div><div class="stat-sub">task pada data aktif yang memiliki waktu selesai</div></div>
+    <div class="stat"><div class="stat-label"><i class="dot" style="background:#79b6d6"></i>Task sesuai filter</div><div class="stat-value" id="statVisible">—</div><div class="stat-sub" id="statVisibleSub">dari total task aktif</div></div>
   </section>
   <section class="card">
     <div class="card-head">
@@ -58,7 +59,8 @@
     <div class="toolbar">
       <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Cari task, operator, atau staging area…" aria-label="Cari task, operator, staging area"></label>
       <select id="statusFilter" aria-label="Filter status"><option value="">Semua status</option></select>
-      <span class="sort-pill"><span class="sort-arrow">↓</span> Binded terbesar dulu</span>
+      <span class="sort-pill" title="Urutan tabel selalu dari Binded Qty terbesar ke terkecil"><span class="sort-arrow">↓</span> Urutan: Binded terbesar dulu</span>
+      <button class="secondary binded-toggle" id="bindedToggle" type="button" aria-expanded="false" aria-controls="bindedFilterPanel">Filter Binded Qty: <span class="bind-state" id="bindedToggleState">Semua</span></button>
       <div class="checklist-filter-wrap" id="checklistFilterWrap">
         <div class="checklist-filter-tabs" id="checklistFilterTabs" role="group" aria-label="Filter status checklist">
           <button class="checklist-btn active" data-checklist-filter="open" type="button">Belum Checklist <span class="count" data-checklist-count="open">0</span></button>
@@ -67,7 +69,7 @@
         </div>
         <div class="checklist-filter-hint">Checklist yang dicentang berpindah ke Done. Gunakan Semua untuk audit atau membatalkan centang.</div>
       </div>
-      <section class="binded-filter-panel" id="bindedFilterPanel" aria-label="Filter Binded Qty">
+      <section class="binded-filter-panel collapsed" id="bindedFilterPanel" aria-label="Filter Binded Qty">
         <div class="binded-filter-heading"><strong>Filter Binded Qty</strong><span>Dapat digabung dengan tab checklist, kategori, pencarian, dan status.</span></div>
         <div class="binded-filter-controls">
           <label class="binded-mode-label"><span>Mode</span><select id="bindedMode" aria-label="Mode filter Binded Qty"><option value="all">Semua nilai</option><option value="range">Rentang manual</option><option value="10">Kelompok per 10</option><option value="100">Kelompok per 100</option></select></label>
@@ -106,22 +108,34 @@
       <span class="toolbar-count" id="toolbarCount">0 task</span>
     </div>
     <div class="table-scroll" id="tableWrap">
-      <table><thead><tr><th>Cache Order Task</th><th>Total Qty</th><th class="binded-head">Binded Qty ↓</th><th>RTS Qty</th><th>Staging Area</th><th>Operator</th><th>Create Time</th><th>Complete Time</th><th>Status</th><th>Task Remark</th><th style="text-align:center">Checklist</th></tr></thead><tbody id="tbody"></tbody></table>
+      <table><thead><tr><th>Cache Order Task</th><th style="text-align:center">Checklist</th><th>Total Qty</th><th class="binded-head">Binded Qty ↓</th><th>RTS Qty</th><th>Staging Area</th><th>Operator</th><th>Create Time</th><th>Complete Time</th><th>Status</th><th>Task Remark</th></tr></thead><tbody id="tbody"></tbody></table>
     </div>
     <div class="mobile-list" id="mobileList"></div>
     <div id="emptyState" class="empty hidden"><strong id="emptyTitle">Belum ada data CSV</strong><span id="emptyCopy">Unggah CSV melalui tombol di bagian atas.</span></div>
     <div id="loading" class="loading">Menghubungkan ke backend…</div>
-    <div class="table-foot"><div class="foot-note"><span class="foot-icon">●</span><span>Checklist tersimpan di spreadsheet terpisah dari data CSV; penggantian CSV tidak mereset centang. Email pengecek dicatat di kolom Diperiksa Oleh.</span></div><div class="pager"><button type="button" id="prevPage" aria-label="Halaman sebelumnya">‹</button><span id="pageLabel">Halaman 0 / 0</span><button type="button" id="nextPage" aria-label="Halaman berikutnya">›</button></div></div>
+    <div class="table-foot"><div class="foot-note"><span class="foot-icon">●</span><span>Checklist tersimpan di spreadsheet terpisah dari data CSV; penggantian CSV tidak mereset centang. Email pengecek dicatat di kolom Diperiksa Oleh.</span></div><div class="pager"><button type="button" id="prevPage" aria-label="Halaman sebelumnya">‹</button><span class="pager-jump">Halaman <input id="pageInput" type="number" min="1" step="1" inputmode="numeric" aria-label="Nomor halaman" value="1"> / <span id="pageCount">0</span></span><button type="button" id="nextPage" aria-label="Halaman berikutnya">›</button></div></div>
   </section>
   <div class="preview-note">Data dimuat langsung dari spreadsheet internal melalui Apps Script; file CSV tidak disimpan di repositori GitHub.</div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+  <div class="modal">
+    <h3 id="importModalTitle">Ganti data CSV?</h3>
+    <p class="modal-file" id="importModalFile"></p>
+    <p>Unggah CSV akan <strong>mengganti seluruh data CSV</strong> yang sekarang tampil. Data manual dan centang Checklist tetap tersimpan.</p>
+    <p>Pencarian, filter status, kategori, dan filter Binded yang aktif akan dipertahankan.</p>
+    <div class="modal-actions">
+      <button class="secondary" id="importCancel" type="button">Batal</button>
+      <button class="primary" id="importConfirm" type="button">Impor dan ganti data</button>
+    </div>
+  </div>
+</div>
 <iframe id="backendFrame" name="backendTransport" title="Koneksi backend Cache Order Task" class="hidden" aria-hidden="true"></iframe>
 <script>
 'use strict';
 const APP_CONFIG = Object.freeze({
   backendUrl: 'https://script.google.com/macros/s/AKfycby_KHKN4Kwvulh-3H1hghGzEILzq_Q3t6iR5se0DJYCo1N-Z2i5uK7BFhUt89iYA07n/exec', // Replace with deployed Apps Script /exec URL.
-  pageSize: 50,
+  pageSize: 100,
   maxUploadBytes: 2 * 1024 * 1024,
   autoRefreshMs: 60 * 1000
 });
@@ -133,6 +147,7 @@ const state = {
   bindedFilter: 'all',
   bindedMode: 'all',
   bindedUiDirty: false,
+  bindedPanelOpen: false,
   page: 1,
   search: '',
   status: '',
@@ -208,12 +223,27 @@ function showNotice(message, type) {
   el.classList.add('show');
   if (type === 'error') el.classList.add('error');
 }
-function toast(message) {
+function toast(message, action) {
   const el = $('#toast');
-  el.textContent = message;
-  el.style.display = 'block';
+  el.textContent = '';
+  const text = document.createElement('span');
+  text.textContent = message;
+  el.appendChild(text);
+  if (action && action.label && typeof action.onClick === 'function') {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'toast-action';
+    button.textContent = action.label;
+    button.addEventListener('click', () => {
+      el.classList.remove('show');
+      clearTimeout(toast.timer);
+      action.onClick();
+    });
+    el.appendChild(button);
+  }
+  el.classList.add('show');
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+  toast.timer = setTimeout(() => { el.classList.remove('show'); }, action ? 8000 : 4200);
 }
 function frameUrl(requestId) {
   const separator = APP_CONFIG.backendUrl.indexOf('?') >= 0 ? '&' : '?';
@@ -343,9 +373,12 @@ function checkedBox(item, compact) {
   const checkTitle = item.checklistChecked && item.checklistBy
     ? ' title="Dicentang oleh ' + escapeHtml(item.checklistBy) + (item.checklistAt ? ' · ' + escapeHtml(item.checklistAt) : '') + '"'
     : '';
+  const by = item.checklistChecked && item.checklistBy && item.checklistBy !== 'Tidak diketahui'
+    ? '<span class="check-by">' + escapeHtml(item.checklistBy) + '</span>'
+    : '';
   return '<label' + label + checkTitle + '><input type="checkbox" data-check="' + escapeHtml(item.id) + '" ' +
     (item.checklistChecked ? 'checked ' : '') + (disabled ? 'disabled ' : '') +
-    'aria-label="Checklist ' + escapeHtml(item.id) + '">' + suffix + '</label>';
+    'aria-label="Checklist ' + escapeHtml(item.id) + '">' + suffix + by + '</label>';
 }
 function renderRows(data) {
   const items = Array.isArray(data.items) ? data.items : [];
@@ -353,6 +386,7 @@ function renderRows(data) {
   const mobile = $('#mobileList');
   tbody.innerHTML = items.map((item) => '<tr>' +
     '<td class="id-cell">' + escapeHtml(item.id) + '</td>' +
+    '<td class="check-cell">' + checkedBox(item, false) + '</td>' +
     '<td class="num">' + formatNumber(item.total) + '</td>' +
     '<td class="num binded-num">' + formatNumber(item.binded) + '</td>' +
     '<td class="num">' + formatNumber(item.rts) + '</td>' +
@@ -361,8 +395,7 @@ function renderRows(data) {
     '<td class="time">' + escapeHtml(item.createTime || '—') + '</td>' +
     '<td class="time">' + escapeHtml(item.completeTime || '—') + '</td>' +
     '<td>' + statusHtml(item.status) + '</td>' +
-    '<td>' + categoriesHtml(item.categories) + (item.remark ? '<span> ' + escapeHtml(item.remark) + '</span>' : '') + '</td>' +
-    '<td class="check-cell">' + checkedBox(item, false) + '</td></tr>').join('');
+    '<td>' + categoriesHtml(item.categories) + (item.remark ? '<span> ' + escapeHtml(item.remark) + '</span>' : '') + '</td></tr>').join('');
 
   mobile.innerHTML = items.map((item) => '<article class="mobile-card">' +
     '<div class="m-head"><div class="m-id">' + escapeHtml(item.id) + '</div><div class="m-status">' + statusHtml(item.status) + '</div></div>' +
@@ -413,6 +446,19 @@ function bindedFilterLabel(token) {
   if (parsed.mode === 'range') return 'Filter aktif: Binded Qty ' + parsed.min + '–' + parsed.max + ' (Min dan Max termasuk).';
   return 'Filter aktif: kelompok per ' + parsed.size + ', rentang ' + parsed.start + '–' + (parsed.start + parsed.size - 1) + '.';
 }
+function bindedFilterShort(token) {
+  const parsed = parseBindedFilterToken(token);
+  if (!parsed || parsed.mode === 'all') return 'Semua';
+  if (parsed.mode === 'range') return parsed.min + '–' + parsed.max;
+  return 'Kel. ' + parsed.size + ' · ' + parsed.start + '–' + (parsed.start + parsed.size - 1);
+}
+function setBindedPanelOpen(open) {
+  state.bindedPanelOpen = Boolean(open);
+  const panel = $('#bindedFilterPanel');
+  const button = $('#bindedToggle');
+  panel.classList.toggle('collapsed', !state.bindedPanelOpen);
+  button.setAttribute('aria-expanded', state.bindedPanelOpen ? 'true' : 'false');
+}
 function renderBindedFilterControls() {
   const mode = state.bindedMode || 'all';
   $('#bindedMode').value = mode;
@@ -420,6 +466,7 @@ function renderBindedFilterControls() {
   $('#bindedBucketControls').classList.toggle('hidden', mode !== '10' && mode !== '100');
   $('#bindedPresetRow').classList.toggle('hidden', mode !== 'range');
   $('#bindedFilterSummary').textContent = bindedFilterLabel(state.bindedFilter);
+  $('#bindedToggleState').textContent = bindedFilterShort(state.bindedFilter);
   const step = mode === '100' ? 100 : 10;
   $('#bindedBucketStart').step = String(step);
   $('#bindedBucketStartLabel').firstChild.textContent = 'Awal kelompok (kelipatan ' + step + ')';
@@ -445,6 +492,7 @@ function syncBindedFilterFromResponse(token) {
     renderBindedFilterControls();
   } else {
     $('#bindedFilterSummary').textContent = bindedFilterLabel(state.bindedFilter);
+    $('#bindedToggleState').textContent = bindedFilterShort(state.bindedFilter);
   }
   return true;
 }
@@ -455,6 +503,7 @@ function applyBindedToken(token, mode) {
   state.page = 1;
   state.queryRevision += 1;
   renderBindedFilterControls();
+  setBindedPanelOpen(false);
   loadData();
 }
 function onBindedModeChange() {
@@ -526,11 +575,13 @@ function renderDashboard(data) {
   const hasBindedFilter = typeof data.bindedFilter === 'string' && Boolean(parseBindedFilterToken(data.bindedFilter));
   $('#checklistFilterWrap').classList.toggle('hidden', !hasChecklistTabs);
   $('#bindedFilterPanel').classList.toggle('hidden', !hasBindedFilter);
+  $('#bindedToggle').classList.toggle('hidden', !hasBindedFilter);
   if (hasBindedFilter) syncBindedFilterFromResponse(data.bindedFilter);
   else {
     state.bindedFilter = 'all';
     state.bindedMode = 'all';
     state.bindedUiDirty = false;
+    setBindedPanelOpen(false);
   }
   if (hasChecklistTabs) {
     state.checklistFilter = data.checklistFilter;
@@ -545,14 +596,25 @@ function renderDashboard(data) {
   }
   const stats = data.stats || {};
   const filter = data.filter || {};
+  const activeTotal = Number(stats.visibleRows || 0);
+  const filteredTotal = Number(stats.filteredRows || 0);
+  const pageNow = Number(data.page || 1);
+  const pageSizeNow = Number(data.pageSize || APP_CONFIG.pageSize);
+  const pageCountNow = Math.max(1, Number(data.pageCount || 1));
+  const firstRow = filteredTotal ? (pageNow - 1) * pageSizeNow + 1 : 0;
+  const lastRow = Math.min(filteredTotal, pageNow * pageSizeNow);
   $('#statComplete').textContent = formatNumber(stats.completeTimeRows);
-  $('#statVisible').textContent = formatNumber(stats.filteredRows);
-  $('#statVisibleSub').textContent = Number(stats.totalRows === undefined ? stats.csvRows || 0 : stats.totalRows) > 0 ? 'jumlah task yang tampil saat ini' : 'menunggu data task';
+  $('#statVisible').textContent = formatNumber(filteredTotal);
+  $('#statVisibleSub').textContent = activeTotal > 0
+    ? 'dari ' + formatNumber(activeTotal) + ' task aktif'
+    : 'menunggu data task';
   const manualRows = Number(stats.manualRows || 0);
   $('#h1Badge').textContent = filter.h1Applied && filter.h1Date
     ? ('H−1 CSV · ' + filter.h1Date + (manualRows ? ' + Manual' : ''))
     : (data.lastImport ? 'Semua tanggal' : (manualRows ? 'Data manual' : 'Menunggu data'));
-  $('#toolbarCount').textContent = formatNumber(stats.filteredRows) + ' task';
+  $('#toolbarCount').textContent = filteredTotal
+    ? 'Menampilkan ' + formatNumber(firstRow) + '–' + formatNumber(lastRow) + ' dari ' + formatNumber(filteredTotal) + ' task'
+    : '0 task';
   const last = data.lastImport;
   $('#lastImportText').textContent = last
     ? 'Impor terakhir: ' + (last.filename || 'CSV') + ' · ' + (last.importedAt || '') + ' WIB' + (manualRows ? ' · ' + formatNumber(manualRows) + ' task manual' : '')
@@ -569,9 +631,12 @@ function renderDashboard(data) {
   select.innerHTML = '<option value="">Semua status</option>' + statuses.map((status) =>
     '<option value="' + escapeHtml(status) + '">' + escapeHtml(status) + '</option>').join('');
   if (statuses.indexOf(prev) >= 0) select.value = prev;
-  $('#pageLabel').textContent = 'Halaman ' + (data.page || 1) + ' / ' + (data.pageCount || 1);
-  $('#prevPage').disabled = (data.page || 1) <= 1;
-  $('#nextPage').disabled = (data.page || 1) >= (data.pageCount || 1);
+  const pageInput = $('#pageInput');
+  pageInput.max = String(pageCountNow);
+  if (document.activeElement !== pageInput) pageInput.value = String(pageNow);
+  $('#pageCount').textContent = formatNumber(pageCountNow);
+  $('#prevPage').disabled = pageNow <= 1;
+  $('#nextPage').disabled = pageNow >= pageCountNow;
   renderRows(data);
   return { checklistTabs: hasChecklistTabs, bindedFilter: hasBindedFilter };
 }
@@ -604,15 +669,23 @@ function endMutation(options) {
 }
 
 function refreshClockLabel() {
-  return new Intl.DateTimeFormat('id-ID', {
+  const parts = new Intl.DateTimeFormat('id-ID', {
     timeZone: 'Asia/Jakarta',
+    year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
-  }).format(new Date());
+  }).formatToParts(new Date());
+  const pick = (type) => {
+    const part = parts.find((item) => item.type === type);
+    return part ? part.value : '';
+  };
+  return pick('year') + '-' + pick('month') + '-' + pick('day') + ' ' +
+    pick('hour') + ':' + pick('minute') + ':' + pick('second');
 }
 
 async function loadData(options) {
   const opts = options || {};
   const silent = Boolean(opts.silent);
+  const keepNotice = Boolean(opts.keepNotice);
   const refreshMeta = $('#refreshMeta');
 
   if (!configuredBackend()) {
@@ -666,8 +739,12 @@ async function loadData(options) {
     const backendWarnings = [];
     if (!capabilities.checklistTabs) backendWarnings.push('Backend belum mendukung tab Belum Checklist/Done.');
     if (!capabilities.bindedFilter) backendWarnings.push('Backend belum mendukung filter Binded Qty.');
-    if (backendWarnings.length) backendWarnings.push('Pasang Code.gs terbaru dan deploy versi baru. Fitur yang belum didukung disembunyikan agar hasil filter tidak menyesatkan.');
-    showNotice(backendWarnings.join(' '), backendWarnings.length ? 'error' : '');
+    if (backendWarnings.length) {
+      backendWarnings.push('Pasang Code.gs terbaru dan deploy versi baru. Fitur yang belum didukung disembunyikan agar hasil filter tidak menyesatkan.');
+      showNotice(backendWarnings.join(' '), 'error');
+    } else if (!keepNotice) {
+      showNotice('');
+    }
     state.connected = true;
     return true;
   } catch (error) {
@@ -730,9 +807,11 @@ async function onChecklistChange(event) {
     item.checklistBy = nextValue ? (savedData.checkedBy || '') : '';
     item.checklistAt = nextValue ? (savedData.updatedAt || '') : '';
     saved = true;
+    const savedBy = item.checklistBy && item.checklistBy !== 'Tidak diketahui' ? ' oleh ' + item.checklistBy : '';
     toast(nextValue
-      ? 'Checklist disimpan' + (item.checklistBy && item.checklistBy !== 'Tidak diketahui' ? ' oleh ' + item.checklistBy : '') + ' · task dipindahkan ke Done.'
-      : 'Checklist dibatalkan · task kembali ke Belum Checklist.');
+      ? 'Checklist disimpan' + savedBy + '. Task dipindahkan ke Done.'
+      : 'Checklist dibatalkan. Task kembali ke Belum Checklist.',
+      nextValue ? { label: 'Batalkan', onClick: () => undoChecklistChange(taskId, item) } : undefined);
   } catch (error) {
     item.checklistChecked = oldValue;
     showNotice(error.message, 'error');
@@ -743,6 +822,44 @@ async function onChecklistChange(event) {
     endMutation({ suppressPendingRefresh: saved });
   }
   if (saved) await loadData({ manual: true });
+}
+async function undoChecklistChange(taskId, item) {
+  if (!item || !state.busyIds || state.busyIds.has(taskId)) return;
+  const oldValue = item.checklistChecked;
+  beginMutation();
+  item.checklistChecked = false;
+  state.busyIds.add(taskId);
+  renderRows(state.data);
+  let saved = false;
+  try {
+    await postForm('setChecklist', { taskId: taskId, checked: false }, 45000);
+    saved = true;
+    toast('Centang dibatalkan. Task kembali ke Belum Checklist.');
+  } catch (error) {
+    item.checklistChecked = oldValue;
+    showNotice(error.message, 'error');
+    toast('Pembatalan belum tersimpan.');
+  } finally {
+    state.busyIds.delete(taskId);
+    renderRows(state.data);
+    endMutation({ suppressPendingRefresh: saved });
+  }
+  if (saved) await loadData({ manual: true });
+}
+let pendingImportResolve = null;
+function confirmImport(file) {
+  return new Promise((resolve) => {
+    pendingImportResolve = resolve;
+    $('#importModalFile').textContent = file.name + ' · ' + (file.size / 1024).toFixed(1).replace('.', ',') + ' KB';
+    $('#importModal').classList.add('show');
+    $('#importConfirm').focus();
+  });
+}
+function closeImportModal(confirmed) {
+  $('#importModal').classList.remove('show');
+  const resolve = pendingImportResolve;
+  pendingImportResolve = null;
+  if (resolve) resolve(Boolean(confirmed));
 }
 async function readFileAsText(file) {
   if (typeof file.text === 'function') return file.text();
@@ -755,8 +872,10 @@ async function readFileAsText(file) {
 }
 async function importSelectedFile(file) {
   if (!file) return;
-  if (!/\.csv$/i.test(file.name)) { toast('Pilih file berekstensi .csv.'); return; }
-  if (file.size > APP_CONFIG.maxUploadBytes) { toast('File terlalu besar; batas upload 2 MB.'); return; }
+  if (!/\.csv$/i.test(file.name)) { toast('Pilih file berekstensi .csv.'); $('#csvFile').value = ''; return; }
+  if (file.size > APP_CONFIG.maxUploadBytes) { toast('File terlalu besar. Batas upload 2 MB.'); $('#csvFile').value = ''; return; }
+  const confirmed = await confirmImport(file);
+  if (!confirmed) { $('#csvFile').value = ''; return; }
   const button = $('#uploadBtn');
   button.disabled = true;
   beginMutation();
@@ -768,13 +887,13 @@ async function importSelectedFile(file) {
     const importResponse = await postForm('importCsv', { filename: file.name, content: content }, 120000);
     const importData = importResponse && importResponse.data ? importResponse.data : {};
     state.page = 1;
-    state.search = '';
-    $('#search').value = '';
-    state.status = '';
-    $('#statusFilter').value = '';
     state.queryRevision += 1;
     importedSuccessfully = true;
+    const rowCount = Number(importData.rowsImported || 0);
     const duplicateCount = Number(importData.duplicateRowsSkipped || 0);
+    showNotice('Impor selesai: ' + file.name + ' · ' + formatNumber(rowCount) + ' baris diimpor' +
+      (duplicateCount > 0 ? ' · ' + formatNumber(duplicateCount) + ' baris duplikat diabaikan' : '') +
+      ' · data CSV sebelumnya sudah diganti. Checklist tetap tersimpan.');
     toast('CSV berhasil diimpor.' + (duplicateCount > 0 ? ' ' + formatNumber(duplicateCount) + ' baris duplikat diabaikan.' : ''));
   } catch (error) {
     showNotice(error.message, 'error');
@@ -785,7 +904,7 @@ async function importSelectedFile(file) {
     $('#csvFile').value = '';
     endMutation({ suppressPendingRefresh: importedSuccessfully });
   }
-  if (importedSuccessfully) await loadData({ manual: true });
+  if (importedSuccessfully) await loadData({ manual: true, keepNotice: true });
 }
 
 $('#uploadBtn').addEventListener('click', () => $('#csvFile').click());
@@ -821,8 +940,27 @@ document.querySelectorAll('.filter-btn').forEach((button) => button.addEventList
   document.querySelectorAll('.filter-btn').forEach((element) => element.classList.toggle('active', element === button));
   loadData();
 }));
-$('#prevPage').addEventListener('click', () => { if (state.data && state.data.page > 1) { state.page = state.data.page - 1; state.queryRevision += 1; loadData(); } });
-$('#nextPage').addEventListener('click', () => { if (state.data && state.data.page < state.data.pageCount) { state.page = state.data.page + 1; state.queryRevision += 1; loadData(); } });
+$('#bindedToggle').addEventListener('click', () => setBindedPanelOpen(!state.bindedPanelOpen));
+$('#importCancel').addEventListener('click', () => closeImportModal(false));
+$('#importConfirm').addEventListener('click', () => closeImportModal(true));
+$('#importModal').addEventListener('click', (event) => { if (event.target === event.currentTarget) closeImportModal(false); });
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && $('#importModal').classList.contains('show')) closeImportModal(false);
+});
+function goToPage(value) {
+  if (!state.data) return;
+  const pageCount = Math.max(1, Number(state.data.pageCount || 1));
+  const target = Math.min(pageCount, Math.max(1, Math.trunc(Number(value) || 1)));
+  const current = Number(state.data.page || 1);
+  if (target === current) { $('#pageInput').value = String(current); return; }
+  state.page = target;
+  state.queryRevision += 1;
+  loadData();
+}
+$('#prevPage').addEventListener('click', () => { if (state.data && state.data.page > 1) goToPage(state.data.page - 1); });
+$('#nextPage').addEventListener('click', () => { if (state.data && state.data.page < state.data.pageCount) goToPage(state.data.page + 1); });
+$('#pageInput').addEventListener('change', (event) => goToPage(event.target.value));
+$('#pageInput').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); goToPage(event.target.value); } });
 
 if (configuredBackend()) {
   $('#openBackend').href = APP_CONFIG.backendUrl;

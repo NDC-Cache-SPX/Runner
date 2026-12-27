@@ -188,10 +188,8 @@ function getDashboardData_(request) {
   const statusSet = Object.create(null);
   let completeTimeRows = 0;
 
-  allOrders.forEach(function (order) {
-    if (order.completeDate) completeTimeRows++;
-  });
   baseOrders.forEach(function (order) {
+    if (order.completeDate) completeTimeRows++;
     order.categories.forEach(function (category) {
       if (categoryCounts[category] !== undefined) categoryCounts[category]++;
     });
