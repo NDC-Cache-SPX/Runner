@@ -366,7 +366,8 @@ function setChecklist_(payload) {
     if (!exists) throw new Error('Task tidak ditemukan di CacheOrders maupun ManualOrders. Muat ulang daftar task.');
 
     const checklistSheet = sheets.checklist;
-    const checker = activeUserEmail_();
+    const checker = resolveCheckerName_(payload.checkerName);
+    const safeChecker = /^[=+\-@]/.test(checker) ? "'" + checker : checker;
     const lastRow = checklistSheet.getLastRow();
     ensureSheetDimensions_(checklistSheet, Math.max(2, lastRow + 1), CHECKLIST_HEADERS.length);
     const now = formatNowWib_(new Date());
@@ -376,15 +377,16 @@ function setChecklist_(payload) {
         if (String(saved[i][0] || '').trim() === taskId) {
           checklistSheet.getRange(i + 2, 2).setValue(checked);
           checklistSheet.getRange(i + 2, 3).setNumberFormat('@').setValue(now);
-          checklistSheet.getRange(i + 2, 4).setValue(checker);
+          checklistSheet.getRange(i + 2, 4).setNumberFormat('@').setValue(safeChecker);
           invalidateDashboardCache_();
           return { taskId: taskId, checked: checked, updatedAt: now, checkedBy: checker };
         }
       }
     }
 
-    checklistSheet.appendRow([taskId, checked, now, checker]);
+    checklistSheet.appendRow([taskId, checked, now, safeChecker]);
     checklistSheet.getRange(checklistSheet.getLastRow(), 3).setNumberFormat('@');
+    checklistSheet.getRange(checklistSheet.getLastRow(), 4).setNumberFormat('@');
     invalidateDashboardCache_();
     return { taskId: taskId, checked: checked, updatedAt: now, checkedBy: checker };
   } finally {
@@ -393,10 +395,17 @@ function setChecklist_(payload) {
 }
 
 /**
- * Email of the signed-in Google user. With "Execute as: Me" the active user
- * can be empty for some account types; in that case store a clear fallback.
+ * Checker identity. The app sends the name typed by the operator because a
+ * web app with anonymous access returns an empty active-user email. Fall back
+ * to the signed-in Google email, then to a clear placeholder.
  */
-function activeUserEmail_() {
+function resolveCheckerName_(suppliedName) {
+  const name = String(suppliedName || '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80);
+  if (name) return name;
   try {
     const email = Session.getActiveUser().getEmail();
     if (email) return String(email).slice(0, 200);
