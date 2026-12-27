@@ -1,37 +1,33 @@
-# Update kategori Task Remark: MESIN, KACA, AL QUR'AN
+# Runner Checklist — Cache Order Task
 
-Paket ini melanjutkan versi aplikasi yang sudah memiliki tab checklist **Belum Checklist / Done / Semua** dan filter **Binded Qty**. Source baru menambah kategori `MESIN`, `KACA`, dan `AL QUR'AN` yang dideteksi dari `Task Remark`.
+Aplikasi pantau checklist runner: Google Sheets sebagai database, Apps Script sebagai backend, dan GitHub Pages (`index.html`) sebagai tampilan.
 
-## Logika kategori
+## Isi repo
 
-- Pencocokan tidak membedakan huruf besar/kecil. Untuk `MESIN` dan `KACA`, kata yang berjarak satu edit karakter dari target tetap cocok; edit meliputi satu huruf kurang/lebih, satu huruf terganti, atau dua huruf bersebelahan tertukar. Contoh `MESI`, `MEISN`, `MEZIN`, `KAC`, dan `KCAA` dikenali, lalu ditampilkan di label kategori baku.
-- Pencocokan tetap per kata utuh—bukan substring. `MESINAN` tidak cocok dengan `MESIN`, dan `KACANG` tidak cocok dengan `KACA` karena selisihnya lebih dari satu karakter. Namun, toleransi satu karakter dapat menimbulkan kecocokan dekat yang tidak dimaksud, misalnya `KATA` hanya berbeda satu huruf dari `KACA`; periksa contoh Task Remark operasional sebelum deploy.
-- Untuk `AL QUR'AN`, apostrof lurus/lengkung, tanpa apostrof, tanda hubung, dan bentuk gabung dikenali. Bagian `QURAN` menerima satu edit karakter; ejaan `AL` tetap dipertahankan untuk mengurangi false positive. Contoh `AL QURAN`, `AL-QURAN`, `ALQURAN`, dan `AL QURAAN` dikenali.
-- Label baru bersifat tambahan. Jika Task Remark mengandung `BULKY` dan `MESIN`, task memperoleh kedua label; kategori lama `Reguler`, `Paket Tipis`, `Bulky`, dan `Liquid` tetap dipertahankan.
-- Filter kategori baru, counter kategori, serta badge desktop dan kartu mobile mengikuti data kategori dari backend.
-- Filter kategori dapat digabung dengan checklist Done, filter Binded Qty, status, dan pencarian.
+- `Code.gs`: backend Apps Script (baca/filter data, checklist, impor CSV).
+- `appsscript.json`: manifest Apps Script (timezone Asia/Jakarta, Web App dijalankan sebagai deployer).
+- `index.html`: frontend GitHub Pages (CSS dan JavaScript inline).
 
-## File
+## Tab spreadsheet
 
-- `Code.gs`: konstanta kategori, klasifikasi Task Remark, counter, dan filter server.
-- `index.html`: tombol filter kategori dan badge warna untuk desktop/mobile.
-- `tests/test_task_remark_categories.js`: tes klasifikasi dan filter backend.
-- `tests/test_frontend_categories.js`: tes sintaks serta kontrol dan badge kategori di front end.
+Tab yang dipakai aplikasi: `CacheOrders`, `ManualOrders`, `Checklist`, `ImportLog`.
 
-## Instalasi
+Tab lama dari alur sebelumnya (`RunnerSlots`, `RunnerAssignments`, `RunnerChecklist`, `RunnerSessions`, `RunnerSettings`, `RunnerHistory`, `RunnerShiftSnapshot`) sudah diganti nama menjadi `Arsip_*` dan disembunyikan. Tab ini tidak dibaca oleh aplikasi.
 
-1. Ganti kode Apps Script dengan `Code.gs`, lalu simpan. Header dan schema spreadsheet tidak berubah.
-2. Deploy Apps Script sebagai versi Web App baru.
-3. Ganti `index.html` di branch/folder GitHub Pages yang aktif dan commit.
+`Checklist` punya 4 kolom: `Cache Order Task`, `Paket Tipis Checked`, `Updated At (WIB)`, `Diperiksa Oleh`. Kolom ke-4 ditambahkan otomatis oleh `Code.gs` saat pertama kali dijalankan, tanpa mengubah data lama.
+
+## Perilaku penting
+
+- Impor CSV membaca baris dengan `Binded Order Quantity` di atas 5.
+- Duplikat `Cache Order Task` di dalam satu file CSV diabaikan. Baris pertama yang dipakai; jumlah duplikat dikembalikan ke frontend.
+- Ukuran CSV maksimum 2 MB (backend dan frontend).
+- Setiap centang menyimpan email pengguna Google yang sedang login di kolom `Diperiksa Oleh`. Jika email tidak tersedia, nilainya `Tidak diketahui`.
+- Semua waktu ditulis sebagai teks `yyyy-MM-dd HH:mm:ss` WIB. Data lama dengan jam satu digit dinormalkan saat dibaca dan dirapikan di spreadsheet.
+- Kategori dari `Task Remark`: `Reguler` (remark kosong), `Paket Tipis`, `Bulky`, `Liquid`, `MESIN`, `KACA`, `AL QUR'AN`. Huruf berulang dirapikan lebih dulu (`KAACCAA` → `KACA`). Toleransi salah ketik satu huruf hanya berlaku untuk kata target 5 huruf atau lebih, sehingga `KATA` tidak lagi dianggap `KACA`.
+
+## Deploy
+
+1. Buka project Apps Script, ganti isi `Code.gs` dengan file di repo ini, dan samakan `appsscript.json` (Project Settings → Show "appsscript.json" manifest file).
+2. Simpan, lalu Deploy → Manage deployments → Edit → New version. URL `/exec` tetap sama.
+3. `index.html` di branch `main` langsung menjadi halaman GitHub Pages setelah di-commit.
 4. Buka ulang halaman dengan hard refresh.
-5. Uji Task Remark `mEsIn`, `KACA`, `Al Qur'An`, dan satu remark gabungan seperti `BULKY + MESIN + KACA + AL QUR'AN`.
-
-Versi live belum diubah atau diverifikasi oleh paket ini. Ambang fuzzy yang dipakai adalah satu edit karakter/transpose untuk mengakomodasi typo dekat; cek data Task Remark aktual karena fuzzy matching bisa menambah false positive.
-
-## Tes
-
-```sh
-node --check < Code.gs
-node tests/test_task_remark_categories.js
-node tests/test_frontend_categories.js
-```
