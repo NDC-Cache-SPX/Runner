@@ -1,0 +1,161 @@
+          <button class="checklist-btn active" data-checklist-filter="open" type="button">Belum Checklist <span class="count" data-checklist-count="open">0</span></button>
+          <button class="checklist-btn" data-checklist-filter="done" type="button">Done <span class="count" data-checklist-count="done">0</span></button>
+          <button class="checklist-btn" data-checklist-filter="all" type="button">Semua <span class="count" data-checklist-count="all">0</span></button>
+        </div>
+        <div class="checklist-filter-hint">Checklist yang dicentang berpindah ke Done. Gunakan Semua untuk audit atau membatalkan centang.</div>
+      </div>
+      <section class="binded-filter-panel" id="bindedFilterPanel" aria-label="Filter Binded Qty">
+        <div class="binded-filter-heading"><strong>Filter Binded Qty</strong><span>Dapat digabung dengan tab checklist, kategori, pencarian, dan status.</span></div>
+        <div class="binded-filter-controls">
+          <label class="binded-mode-label"><span>Mode</span><select id="bindedMode" aria-label="Mode filter Binded Qty"><option value="all">Semua nilai</option><option value="range">Rentang manual</option><option value="10">Kelompok per 10</option><option value="100">Kelompok per 100</option></select></label>
+          <div id="bindedRangeControls" class="binded-control-group hidden">
+            <label>Min<input id="bindedMin" type="number" min="0" step="1" inputmode="numeric" placeholder="5"></label>
+            <span class="binded-to">s/d</span>
+            <label>Max<input id="bindedMax" type="number" min="0" step="1" inputmode="numeric" placeholder="15"></label>
+            <button class="secondary binded-apply" id="applyBindedRange" type="button">Terapkan rentang</button>
+          </div>
+          <div id="bindedBucketControls" class="binded-control-group hidden">
+            <label id="bindedBucketStartLabel">Awal kelompok<input id="bindedBucketStart" type="number" min="0" step="10" inputmode="numeric" placeholder="0"></label>
+            <span id="bindedBucketExample" class="binded-example">Contoh: 0–9</span>
+            <button class="secondary binded-apply" id="applyBindedBucket" type="button">Terapkan kelompok</button>
+          </div>
+          <button class="secondary binded-reset" id="resetBindedFilter" type="button">Reset</button>
+        </div>
+        <div id="bindedPresetRow" class="binded-presets hidden" aria-label="Rentang contoh">
+          <span>Contoh cepat:</span>
+          <button type="button" data-binded-min="5" data-binded-max="15">5–15</button>
+          <button type="button" data-binded-min="15" data-binded-max="20">15–20</button>
+          <button type="button" data-binded-min="30" data-binded-max="40">30–40</button>
+        </div>
+        <div class="binded-filter-note" id="bindedFilterSummary">Semua nilai Binded Qty ditampilkan.</div>
+        <div class="binded-filter-note binded-semantics">Rentang manual memasukkan Min dan Max (jadi nilai 15 termasuk pada rentang 5–15 dan 15–20). Kelompok per 10/100 tidak tumpang tindih: misalnya 10–19 atau 100–199.</div>
+      </section>
+      <div class="filter-tabs" role="group" aria-label="Filter kategori">
+        <button class="filter-btn active" data-cat="all" type="button">Semua <span class="count" data-count="all">0</span></button>
+        <button class="filter-btn" data-cat="Reguler" type="button">Reguler <span class="count" data-count="Reguler">0</span></button>
+        <button class="filter-btn" data-cat="Paket Tipis" type="button">Paket Tipis <span class="count" data-count="Paket Tipis">0</span></button>
+        <button class="filter-btn" data-cat="Bulky" type="button">Bulky <span class="count" data-count="Bulky">0</span></button>
+        <button class="filter-btn" data-cat="Liquid" type="button">Liquid <span class="count" data-count="Liquid">0</span></button>
+        <button class="filter-btn" data-cat="MESIN" type="button">MESIN <span class="count" data-count="MESIN">0</span></button>
+        <button class="filter-btn" data-cat="KACA" type="button">KACA <span class="count" data-count="KACA">0</span></button>
+        <button class="filter-btn" data-cat="AL QUR'AN" type="button">AL QUR'AN <span class="count" data-count="AL QUR'AN">0</span></button>
+      </div>
+      <span class="toolbar-count" id="toolbarCount">0 task</span>
+    </div>
+    <div class="table-scroll" id="tableWrap">
+      <table><thead><tr><th>Cache Order Task</th><th>Total Qty</th><th class="binded-head">Binded Qty ↓</th><th>RTS Qty</th><th>Staging Area</th><th>Operator</th><th>Create Time</th><th>Complete Time</th><th>Status</th><th>Task Remark</th><th style="text-align:center">Checklist</th></tr></thead><tbody id="tbody"></tbody></table>
+    </div>
+    <div class="mobile-list" id="mobileList"></div>
+    <div id="emptyState" class="empty hidden"><strong id="emptyTitle">Belum ada data CSV</strong><span id="emptyCopy">Unggah CSV melalui tombol di bagian atas.</span></div>
+    <div id="loading" class="loading">Menghubungkan ke backend…</div>
+    <div class="table-foot"><div class="foot-note"><span class="foot-icon">●</span><span>Checklist tersimpan di spreadsheet terpisah dari data CSV; penggantian CSV tidak mereset centang. Email pengecek dicatat di kolom Diperiksa Oleh.</span></div><div class="pager"><button type="button" id="prevPage" aria-label="Halaman sebelumnya">‹</button><span id="pageLabel">Halaman 0 / 0</span><button type="button" id="nextPage" aria-label="Halaman berikutnya">›</button></div></div>
+  </section>
+  <div class="preview-note">Data dimuat langsung dari spreadsheet internal melalui Apps Script; file CSV tidak disimpan di repositori GitHub.</div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<iframe id="backendFrame" name="backendTransport" title="Koneksi backend Cache Order Task" class="hidden" aria-hidden="true"></iframe>
+<script>
+'use strict';
+const APP_CONFIG = Object.freeze({
+  backendUrl: 'https://script.google.com/macros/s/AKfycby_KHKN4Kwvulh-3H1hghGzEILzq_Q3t6iR5se0DJYCo1N-Z2i5uK7BFhUt89iYA07n/exec', // Replace with deployed Apps Script /exec URL.
+  pageSize: 50,
+  maxUploadBytes: 2 * 1024 * 1024,
+  autoRefreshMs: 60 * 1000
+});
+const state = {
+  connected: false,
+  csrfToken: '',
+  activeCategory: 'all',
+  checklistFilter: 'open',
+  bindedFilter: 'all',
+  bindedMode: 'all',
+  bindedUiDirty: false,
+  page: 1,
+  search: '',
+  status: '',
+  data: null,
+  pending: new Map(),
+  requestSeq: 0,
+  debounceTimer: null,
+  busy: false,
+  apiQueue: Promise.resolve(),
+  bootstrapPromise: null,
+  refreshInFlight: false,
+  refreshPending: false,
+  mutationsInFlight: 0,
+  lastRefreshedAt: 0,
+  autoRefreshTimer: null,
+  queryRevision: 0
+};
+const $ = (selector) => document.querySelector(selector);
+const frame = $('#backendFrame');
+
+function formatNumber(value) {
+  return new Intl.NumberFormat('id-ID').format(Number(value || 0));
+}
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[ch]);
+}
+function newRequestId() {
+  state.requestSeq += 1;
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+  return 'req_' + Date.now().toString(36) + '_' + state.requestSeq.toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+}
+function configuredBackend() {
+  try {
+    const url = new URL(String(APP_CONFIG.backendUrl || '').trim());
+
+    const validPath =
+      /^\/macros\/s\/[^/]+\/exec\/?$/.test(url.pathname) ||
+      /^\/a\/macros\/[^/]+\/s\/[^/]+\/exec\/?$/.test(url.pathname);
+
+    return url.protocol === 'https:' &&
+      url.hostname.toLowerCase() === 'script.google.com' &&
+      validPath;
+  } catch (error) {
+    return false;
+  }
+}
+function googleAppsScriptOrigin(origin) {
+  try {
+    const url = new URL(origin);
+    const host = url.hostname.toLowerCase();
+    return url.protocol === 'https:' && (
+      host === 'script.google.com' ||
+      host === 'script.googleusercontent.com' ||
+      host.endsWith('script.googleusercontent.com') ||
+      host.endsWith('.googleusercontent.com')
+    );
+  } catch (error) { return false; }
+}
+function setConnection(kind, label) {
+  const el = $('#connection');
+  el.classList.remove('ready', 'error');
+  if (kind) el.classList.add(kind);
+  $('#connectionText').textContent = label;
+}
+function showNotice(message, type) {
+  const el = $('#notice');
+  el.classList.remove('show', 'error');
+  el.textContent = '';
+  if (!message) return;
+  el.textContent = message;
+  el.classList.add('show');
+  if (type === 'error') el.classList.add('error');
+}
+function toast(message) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.style.display = 'block';
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+}
+function frameUrl(requestId) {
+  const separator = APP_CONFIG.backendUrl.indexOf('?') >= 0 ? '&' : '?';
+  return APP_CONFIG.backendUrl + separator + 'action=bootstrap&requestId=' + encodeURIComponent(requestId);
+}
+function waitForMessage(requestId, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
