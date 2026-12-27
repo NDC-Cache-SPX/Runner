@@ -198,12 +198,36 @@ function getDashboardData_(request) {
     const stagingName = String(order.staging || '').trim();
     if (stagingName) {
       const stagingKey = stagingName.toLowerCase();
-      if (!stagingByKey[stagingKey]) stagingByKey[stagingKey] = { name: stagingName, count: 0 };
-      stagingByKey[stagingKey].count++;
+      if (!stagingByKey[stagingKey]) {
+        stagingByKey[stagingKey] = { name: stagingName, count: 0, done: 0, open: 0, openBinded: 0, checkers: Object.create(null) };
+      }
+      const bucket = stagingByKey[stagingKey];
+      bucket.count++;
+      const checklistEntry = checklistMap[order.id];
+      if (checklistEntry && checklistEntry.checked) {
+        bucket.done++;
+        const by = String(checklistEntry.checkedBy || '').trim() || 'Tidak diketahui';
+        bucket.checkers[by] = (bucket.checkers[by] || 0) + 1;
+      } else {
+        bucket.open++;
+        bucket.openBinded += numberValue_(order.binded);
+      }
     }
   });
   const stagingOptions = Object.keys(stagingByKey)
-    .map(function (key) { return stagingByKey[key]; })
+    .map(function (key) {
+      const bucket = stagingByKey[key];
+      return {
+        name: bucket.name,
+        count: bucket.count,
+        done: bucket.done,
+        open: bucket.open,
+        openBinded: bucket.openBinded,
+        checkers: Object.keys(bucket.checkers)
+          .map(function (name) { return { name: name, count: bucket.checkers[name] }; })
+          .sort(function (a, b) { return (b.count - a.count) || a.name.localeCompare(b.name, 'id'); })
+      };
+    })
     .sort(function (a, b) { return a.name.localeCompare(b.name, 'id'); });
 
   const opts = request && typeof request === 'object' ? request : {};
@@ -221,6 +245,12 @@ function getDashboardData_(request) {
     .trim()
     .slice(0, 120);
   const selectedStagingKey = selectedStaging.toLowerCase();
+  const checkedByFilter = String(opts.checkedBy || '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80);
+  const checkedByKey = checkedByFilter.toLowerCase();
   let page = Math.max(1, parseInt(opts.page, 10) || 1);
   const pageSize = Math.min(APP_CONFIG.pageSizeMax,
     Math.max(1, parseInt(opts.pageSize, 10) || APP_CONFIG.pageSizeDefault));
@@ -229,6 +259,11 @@ function getDashboardData_(request) {
     if (!checklistFilterMatches_(checklistFilter, isOrderChecked_(checklistMap, order.id))) return false;
     if (!bindedFilterMatches_(bindedFilter, order.binded)) return false;
     if (selectedStagingKey && String(order.staging || '').trim().toLowerCase() !== selectedStagingKey) return false;
+    if (checkedByKey) {
+      const entry = checklistMap[order.id];
+      if (!entry || !entry.checked) return false;
+      if (String(entry.checkedBy || '').trim().toLowerCase() !== checkedByKey) return false;
+    }
     if (selectedCategory !== 'all' && order.categories.indexOf(selectedCategory) < 0) return false;
     if (selectedStatus && order.status !== selectedStatus) return false;
     if (search) {
@@ -294,6 +329,7 @@ function getDashboardData_(request) {
       ? (stagingByKey[selectedStagingKey] ? stagingByKey[selectedStagingKey].name : selectedStaging)
       : 'all',
     stagingOptions: stagingOptions,
+    checkedBy: checkedByFilter,
     page: page,
     pageSize: pageSize,
     pageCount: pageCount

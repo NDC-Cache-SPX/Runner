@@ -27,6 +27,22 @@
     .checker-field{display:flex;align-items:center;gap:6px;height:37px;border:1px solid #dfe7e2;border-radius:9px;background:#fff;padding:0 10px;font-size:12px;color:#64736a;flex:0 1 210px;min-width:170px}.checker-field input{border:0;outline:0;min-width:0;width:100%;font:inherit;font-size:12px;color:var(--ink);background:transparent}.checker-field:focus-within{border-color:#9ac9aa}.checker-field.is-missing{border-color:#d9928a;background:#fff6f5}
     .toolbar select.staging-select{max-width:230px;font-weight:650}.toolbar select.staging-select.is-active{border-color:#9ac9aa;background:#f0faf4;color:var(--green-dark);font-weight:750}
     @media(max-width:760px){.toolbar select.staging-select{max-width:none;flex:1 1 calc(50% - 4px)}}
+    .stats.has-progress{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .progress-bar{height:8px;border-radius:99px;background:#e8f1eb;overflow:hidden;margin:7px 0 5px}.progress-bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0a9d5d,#54b880);transition:width .25s ease}
+    .staging-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 18px 11px}.staging-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+    .staging-chip{border:1px solid #d7ecde;background:#fff;color:#286844;border-radius:16px;padding:6px 10px;font:700 11px inherit;cursor:pointer;white-space:nowrap}.staging-chip:hover{background:#edf8f1}.staging-chip.active{background:var(--green);border-color:var(--green);color:#fff}
+    .staging-toggle{border:1px solid #dbe9df;background:#fff;color:#4c6156;border-radius:16px;padding:6px 10px;font:700 11px inherit;cursor:pointer;white-space:nowrap}.staging-toggle:hover{background:#edf8f1}.staging-toggle.is-on{border-color:#9ac9aa;background:#f0faf4;color:var(--green-dark)}
+    .check-my-toggle{margin-top:2px}
+    .area-load{padding:14px 18px 16px;margin-bottom:16px}.area-load-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.area-load-head h2{margin:0;font-size:14px;font-weight:770}.area-load-head span{font-size:11px;color:var(--muted)}
+    .area-load-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;max-height:260px;overflow:auto}
+    .area-row{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fcfdfc;cursor:pointer;text-align:left;font:inherit}.area-row:hover{border-color:#9ac9aa;background:#f6fbf8}.area-row.active{border-color:#0a9d5d;background:#f0faf4}
+    .area-row-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#2f4a3b}.area-row-top span{font-weight:600;color:#6b7a71;font-size:11px;white-space:nowrap}
+    .area-row-bar{height:6px;border-radius:99px;background:#e9f1ec;overflow:hidden}.area-row-bar span{display:block;height:100%;border-radius:99px;background:#54b880}
+    .area-row-sub{font-size:11px;color:#89958e}
+    .row-new td{background:#fffbea!important;transition:background .8s ease}.row-new td:first-child{background:#fffbea!important}
+    .mobile-card.new{background:#fffbea}
+    .shift-list{display:grid;gap:8px;max-height:55vh;overflow:auto;margin-top:10px}.shift-area{border:1px solid var(--line);border-radius:10px;padding:9px 11px}.shift-area-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:750;color:#2f4a3b}.shift-area-head span{font-weight:600;color:#6b6f66;font-size:11px;white-space:nowrap}.shift-checkers{margin-top:4px;font-size:11px;color:#5e6f64;line-height:1.5}#shiftModal .modal{max-width:520px}
+    @media(max-width:760px){.stats.has-progress{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-progress{grid-column:1/-1}.staging-bar{padding:0 12px 11px}.staging-tools{margin-left:0}.area-load{padding:12px}.area-load-grid{grid-template-columns:1fr;max-height:220px}.checklist-filter-wrap{flex-wrap:wrap}}
   </style>
 </head>
 <body>
@@ -40,9 +56,14 @@
     <button class="primary" id="uploadBtn" type="button"><span class="file-label">＋ Unggah CSV</span></button>
     <input id="csvFile" type="file" accept=".csv,text/csv" class="hidden">
   </div>
-  <section class="stats" aria-label="Ringkasan data">
+  <section class="stats" id="statsGrid" aria-label="Ringkasan data">
     <div class="stat"><div class="stat-label"><i class="dot" style="background:#54b880"></i>Complete Time terisi</div><div class="stat-value" id="statComplete">—</div><div class="stat-sub">task pada data aktif yang memiliki waktu selesai</div></div>
     <div class="stat"><div class="stat-label"><i class="dot" style="background:#79b6d6"></i>Task sesuai filter</div><div class="stat-value" id="statVisible">—</div><div class="stat-sub" id="statVisibleSub">dari total task aktif</div></div>
+    <div class="stat stat-progress hidden" id="statProgress"><div class="stat-label"><i class="dot" style="background:#f0b429"></i><span id="progressLabel">Progres area</span></div><div class="stat-value" id="progressValue">—</div><div class="progress-bar"><span id="progressBar" style="width:0%"></span></div><div class="stat-sub" id="progressSub"></div></div>
+  </section>
+  <section class="card area-load hidden" id="areaLoadPanel" aria-label="Beban per staging area">
+    <div class="area-load-head"><h2>Beban per staging area</h2><span>Task terbuka per area. Klik area untuk fokus.</span></div>
+    <div class="area-load-grid" id="areaLoadGrid"></div>
   </section>
   <section class="card">
     <div class="card-head">
@@ -72,6 +93,7 @@
           <button class="checklist-btn" data-checklist-filter="all" type="button">Semua <span class="count" data-checklist-count="all">0</span></button>
         </div>
         <div class="checklist-filter-hint">Checklist yang dicentang berpindah ke Done. Gunakan Semua untuk audit atau membatalkan centang.</div>
+        <button class="staging-toggle check-my-toggle hidden" id="checkedByMeBtn" type="button" aria-pressed="false">Dicentang oleh saya</button>
       </div>
       <section class="binded-filter-panel collapsed" id="bindedFilterPanel" aria-label="Filter Binded Qty">
         <div class="binded-filter-heading"><strong>Filter Binded Qty</strong><span>Dapat digabung dengan tab checklist, kategori, pencarian, dan status.</span></div>
@@ -112,6 +134,7 @@
       <label class="checker-field" id="checkerField"><span>Nama pengecek</span><input id="checkerName" type="text" maxlength="80" autocomplete="name" placeholder="Tulis nama Anda" aria-label="Nama pengecek"></label>
       <span class="toolbar-count" id="toolbarCount">0 task</span>
     </div>
+    <div class="staging-bar hidden" id="stagingBar" aria-label="Fokus staging area"></div>
     <div class="table-scroll" id="tableWrap">
       <table><thead><tr><th>Cache Order Task</th><th style="text-align:center">Checklist</th><th>Total Qty</th><th class="binded-head">Binded Qty ↓</th><th>RTS Qty</th><th>Staging Area</th><th>Operator</th><th>Create Time</th><th>Complete Time</th><th>Status</th><th>Task Remark</th></tr></thead><tbody id="tbody"></tbody></table>
     </div>
@@ -133,6 +156,14 @@
       <button class="secondary" id="importCancel" type="button">Batal</button>
       <button class="primary" id="importConfirm" type="button">Impor dan ganti data</button>
     </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="shiftModal" role="dialog" aria-modal="true" aria-labelledby="shiftModalTitle">
+  <div class="modal">
+    <h3 id="shiftModalTitle">Ringkasan serah terima shift</h3>
+    <p id="shiftModalSummary"></p>
+    <div class="shift-list" id="shiftModalList"></div>
+    <div class="modal-actions"><button class="secondary" id="shiftModalClose" type="button">Tutup</button></div>
   </div>
 </div>
 <iframe id="backendFrame" name="backendTransport" title="Koneksi backend Cache Order Task" class="hidden" aria-hidden="true"></iframe>
@@ -169,6 +200,13 @@ const state = {
   mutationsInFlight: 0,
   lastRefreshedAt: 0,
   checkerName: undefined,
+  checkedByMe: false,
+  newAlert: true,
+  stagingUsage: {},
+  knownIdsBySignature: new Map(),
+  highlightIds: new Set(),
+  highlightTimer: null,
+  audioCtx: null,
   autoRefreshTimer: null,
   queryRevision: 0
 };
@@ -176,13 +214,84 @@ const $ = (selector) => document.querySelector(selector);
 const frame = $('#backendFrame');
 const CHECKER_NAME_KEY = 'cacheOrderCheckerName';
 const STAGING_FILTER_KEY = 'cacheOrderStagingArea';
+const STAGING_USAGE_KEY = 'cacheOrderStagingUsage';
+const NEW_ALERT_KEY = 'cacheOrderNewTaskAlert';
+const NEW_ALERT_MIN_BINDED = 30;
 function getSavedStagingFilter() {
   try { return String(localStorage.getItem(STAGING_FILTER_KEY) || '').trim().slice(0, 120); } catch (error) { return ''; }
 }
 function saveStagingFilter(value) {
   try { localStorage.setItem(STAGING_FILTER_KEY, String(value || '')); } catch (error) {}
 }
+function loadStagingUsage() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STAGING_USAGE_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (error) { return {}; }
+}
+function saveStagingUsage() {
+  try { localStorage.setItem(STAGING_USAGE_KEY, JSON.stringify(state.stagingUsage)); } catch (error) {}
+}
+function saveNewAlert() {
+  try { localStorage.setItem(NEW_ALERT_KEY, state.newAlert ? '1' : '0'); } catch (error) {}
+}
+function getUrlStagingParam() {
+  try {
+    return String(new URLSearchParams(window.location.search).get('staging') || '')
+      .replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+  } catch (error) { return ''; }
+}
+function syncStagingUrl(value) {
+  try {
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set('staging', value); else url.searchParams.delete('staging');
+    window.history.replaceState(null, '', url.toString());
+  } catch (error) {}
+}
+function setStagingFilterValue(value, options) {
+  const next = String(value || '').trim().slice(0, 120);
+  state.stagingFilter = next;
+  saveStagingFilter(next);
+  if (next) {
+    state.stagingUsage[next] = (state.stagingUsage[next] || 0) + 1;
+    saveStagingUsage();
+  }
+  syncStagingUrl(next);
+  state.page = 1;
+  state.queryRevision += 1;
+  if (!options || options.load !== false) loadData();
+}
 state.stagingFilter = getSavedStagingFilter();
+state.stagingUsage = loadStagingUsage();
+state.newAlert = (() => { try { return localStorage.getItem(NEW_ALERT_KEY) !== '0'; } catch (error) { return true; } })();
+const initialUrlStaging = getUrlStagingParam();
+if (initialUrlStaging) {
+  state.stagingFilter = initialUrlStaging;
+  saveStagingFilter(initialUrlStaging);
+}
+function playNewTaskBeep() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!state.audioCtx) state.audioCtx = new Ctx();
+    const ctx = state.audioCtx;
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') ctx.resume();
+    const now = ctx.currentTime;
+    [0, 0.22].forEach((offset, index) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = index ? 987.77 : 783.99;
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.2);
+    });
+  } catch (error) {}
+}
 function getCheckerName() {
   const raw = state.checkerName !== '' && state.checkerName !== undefined ? state.checkerName : (() => {
     try { return localStorage.getItem(CHECKER_NAME_KEY) || ''; } catch (error) { return ''; }
@@ -424,7 +533,7 @@ function renderRows(data) {
   const items = Array.isArray(data.items) ? data.items : [];
   const tbody = $('#tbody');
   const mobile = $('#mobileList');
-  tbody.innerHTML = items.map((item) => '<tr>' +
+  tbody.innerHTML = items.map((item) => '<tr' + (state.highlightIds && state.highlightIds.has(item.id) ? ' class="row-new"' : '') + '>' +
     '<td class="id-cell">' + escapeHtml(item.id) + '</td>' +
     '<td class="check-cell">' + checkedBox(item, false) + '</td>' +
     '<td class="num">' + formatNumber(item.total) + '</td>' +
@@ -437,7 +546,7 @@ function renderRows(data) {
     '<td>' + statusHtml(item.status) + '</td>' +
     '<td>' + categoriesHtml(item.categories) + (item.remark ? '<span> ' + escapeHtml(item.remark) + '</span>' : '') + '</td></tr>').join('');
 
-  mobile.innerHTML = items.map((item) => '<article class="mobile-card">' +
+  mobile.innerHTML = items.map((item) => '<article class="mobile-card' + (state.highlightIds && state.highlightIds.has(item.id) ? ' new' : '') + '">' +
     '<div class="m-head"><div class="m-id">' + escapeHtml(item.id) + '</div><div class="m-status">' + statusHtml(item.status) + '</div></div>' +
     '<div class="m-tags">' + categoriesHtml(item.categories) + '</div>' +
     '<div class="m-grid">' +
@@ -615,6 +724,7 @@ function renderDashboard(data) {
   const hasBindedFilter = typeof data.bindedFilter === 'string' && Boolean(parseBindedFilterToken(data.bindedFilter));
   const stagingOptions = Array.isArray(data.stagingOptions) ? data.stagingOptions : null;
   const hasStagingFilter = Boolean(stagingOptions);
+  const hasStagingMeta = hasStagingFilter && stagingOptions.some((opt) => opt && typeof opt.open === 'number' && typeof opt.done === 'number');
   $('#stagingFilter').classList.toggle('hidden', !hasStagingFilter);
   if (hasStagingFilter) {
     state.stagingFilter = typeof data.stagingFilter === 'string' && data.stagingFilter !== 'all' ? data.stagingFilter : '';
@@ -627,6 +737,21 @@ function renderDashboard(data) {
       '<option value="' + escapeHtml(opt.name) + '">' + escapeHtml(opt.name) + ' (' + formatNumber(opt.count || 0) + ')</option>').join('');
     stagingSelect.value = state.stagingFilter;
     stagingSelect.classList.toggle('is-active', Boolean(state.stagingFilter));
+    if (hasStagingMeta) {
+      renderStagingBar(stagingOptions, state.stagingFilter);
+      renderAreaLoad(stagingOptions, state.stagingFilter);
+      renderStagingProgress(stagingOptions, state.stagingFilter);
+    } else {
+      $('#stagingBar').classList.add('hidden');
+      $('#areaLoadPanel').classList.add('hidden');
+      $('#statProgress').classList.add('hidden');
+      $('#statsGrid').classList.remove('has-progress');
+    }
+  } else {
+    $('#stagingBar').classList.add('hidden');
+    $('#areaLoadPanel').classList.add('hidden');
+    $('#statProgress').classList.add('hidden');
+    $('#statsGrid').classList.remove('has-progress');
   }
   $('#checklistFilterWrap').classList.toggle('hidden', !hasChecklistTabs);
   $('#bindedFilterPanel').classList.toggle('hidden', !hasBindedFilter);
@@ -648,6 +773,15 @@ function renderDashboard(data) {
     });
   } else {
     state.checklistFilter = 'all';
+  }
+  const hasCheckedByFilter = typeof data.checkedBy === 'string';
+  const checkedByBtn = $('#checkedByMeBtn');
+  checkedByBtn.classList.toggle('hidden', !(hasCheckedByFilter && hasChecklistTabs));
+  if (!hasCheckedByFilter) {
+    state.checkedByMe = false;
+  } else {
+    state.checkedByMe = Boolean(state.checkedByMe && String(data.checkedBy || '').trim());
+    syncCheckedByButton();
   }
   const stats = data.stats || {};
   const filter = data.filter || {};
@@ -693,7 +827,7 @@ function renderDashboard(data) {
   $('#prevPage').disabled = pageNow <= 1;
   $('#nextPage').disabled = pageNow >= pageCountNow;
   renderRows(data);
-  return { checklistTabs: hasChecklistTabs, bindedFilter: hasBindedFilter, stagingFilter: hasStagingFilter };
+  return { checklistTabs: hasChecklistTabs, bindedFilter: hasBindedFilter, stagingFilter: hasStagingFilter, stagingMeta: hasStagingMeta, checkedByFilter: hasCheckedByFilter };
 }
 function setLoading(value) {
   $('#loading').classList.toggle('hidden', !value);
@@ -780,7 +914,8 @@ async function loadData(options) {
       category: state.activeCategory,
       checklistFilter: state.checklistFilter,
       bindedFilter: state.bindedFilter,
-      stagingFilter: state.stagingFilter
+      stagingFilter: state.stagingFilter,
+      checkedBy: state.checkedByMe ? getCheckerName() : ''
     }, 60000);
 
     // A read started before an operator write may return an older snapshot.
@@ -789,6 +924,22 @@ async function loadData(options) {
       return false;
     }
 
+    const alertItems = Array.isArray(result.data && result.data.items) ? result.data.items : [];
+    const alertSignature = [state.page, state.search, state.status, state.activeCategory, state.checklistFilter, state.bindedFilter, state.stagingFilter, state.checkedByMe ? getCheckerName().toLowerCase() : ''].join('\u001f');
+    let newAlertItems = [];
+    let knownIds = state.knownIdsBySignature.get(alertSignature);
+    if (!knownIds) {
+      knownIds = new Set(alertItems.map((item) => item.id));
+      state.knownIdsBySignature.set(alertSignature, knownIds);
+      if (state.knownIdsBySignature.size > 8) {
+        const oldestKey = state.knownIdsBySignature.keys().next().value;
+        state.knownIdsBySignature.delete(oldestKey);
+      }
+    } else {
+      newAlertItems = alertItems.filter((item) => !knownIds.has(item.id));
+      alertItems.forEach((item) => knownIds.add(item.id));
+    }
+    state.highlightIds = new Set(newAlertItems.map((item) => item.id));
     const capabilities = renderDashboard(result.data || {});
     state.lastRefreshedAt = Date.now();
     if (refreshMeta) refreshMeta.textContent = 'Terakhir diperbarui ' + refreshClockLabel() + ' WIB';
@@ -796,11 +947,30 @@ async function loadData(options) {
     if (!capabilities.checklistTabs) backendWarnings.push('Backend belum mendukung tab Belum Checklist/Done.');
     if (!capabilities.bindedFilter) backendWarnings.push('Backend belum mendukung filter Binded Qty.');
     if (!capabilities.stagingFilter) backendWarnings.push('Backend belum mendukung filter Staging Area.');
+    if (capabilities.stagingFilter && !capabilities.stagingMeta) backendWarnings.push('Backend belum mendukung progres area dan ringkasan shift.');
+    if (!capabilities.checkedByFilter) backendWarnings.push('Backend belum mendukung filter "Dicentang oleh saya".');
     if (backendWarnings.length) {
       backendWarnings.push('Pasang Code.gs terbaru dan deploy versi baru. Fitur yang belum didukung disembunyikan agar hasil filter tidak menyesatkan.');
       showNotice(backendWarnings.join(' '), 'error');
     } else if (!keepNotice) {
       showNotice('');
+    }
+    if (newAlertItems.length) {
+      const highBinded = newAlertItems.filter((item) => Number(item.binded || 0) >= NEW_ALERT_MIN_BINDED);
+      if (state.newAlert && highBinded.length) {
+        playNewTaskBeep();
+        const sample = highBinded.slice(0, 3).map((item) => item.id + ' (Binded ' + formatNumber(item.binded) + ')').join(', ');
+        toast(highBinded.length + ' task Binded tinggi baru' + (state.stagingFilter ? ' di ' + state.stagingFilter : '') + ': ' + sample + (highBinded.length > 3 ? ', …' : ''));
+      } else {
+        toast(newAlertItems.length + ' task baru masuk.');
+      }
+    }
+    clearTimeout(state.highlightTimer);
+    if (state.highlightIds.size) {
+      state.highlightTimer = setTimeout(() => {
+        state.highlightIds.clear();
+        document.querySelectorAll('.row-new, .mobile-card.new').forEach((el) => el.classList.remove('row-new', 'new'));
+      }, 30000);
     }
     state.connected = true;
     return true;
@@ -965,18 +1135,177 @@ async function importSelectedFile(file) {
   if (importedSuccessfully) await loadData({ manual: true, keepNotice: true });
 }
 
+function getStagingFavorites(options) {
+  const byName = new Map();
+  options.forEach((opt) => { if (opt && opt.name) byName.set(opt.name, opt); });
+  const usage = state.stagingUsage || {};
+  const used = Object.keys(usage).filter((name) => byName.has(name))
+    .sort((a, b) => (usage[b] || 0) - (usage[a] || 0));
+  const picks = used.slice(0, 3);
+  if (picks.length < 3) {
+    options.slice()
+      .sort((a, b) => ((b.open || 0) - (a.open || 0)) || String(a.name).localeCompare(String(b.name), 'id'))
+      .forEach((opt) => { if (picks.length < 3 && picks.indexOf(opt.name) < 0) picks.push(opt.name); });
+  }
+  return picks;
+}
+function renderStagingBar(options, selected) {
+  const bar = $('#stagingBar');
+  const metaReady = Array.isArray(options) && options.some((opt) => opt && typeof opt.open === 'number' && typeof opt.done === 'number');
+  if (!metaReady) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+  const byName = new Map();
+  options.forEach((opt) => { if (opt && opt.name) byName.set(opt.name, opt); });
+  const favorites = getStagingFavorites(options);
+  const chips = ['<button type="button" class="staging-chip' + (selected ? '' : ' active') + '" data-staging-chip="">Semua area</button>'];
+  favorites.forEach((name) => {
+    const opt = byName.get(name) || { open: 0 };
+    chips.push('<button type="button" class="staging-chip' + (selected === name ? ' active' : '') + '" data-staging-chip="' + escapeHtml(name) + '">' + escapeHtml(name) + ' · ' + formatNumber(opt.open || 0) + ' terbuka</button>');
+  });
+  if (selected && !byName.has(selected)) {
+    chips.push('<button type="button" class="staging-chip active" data-staging-chip="' + escapeHtml(selected) + '">' + escapeHtml(selected) + '</button>');
+  }
+  bar.innerHTML = chips.join('') +
+    '<span class="staging-tools">' +
+    '<button type="button" class="staging-toggle" id="copyStagingLink" title="Salin tautan area terpilih">Salin tautan area</button>' +
+    '<button type="button" class="staging-toggle" id="shiftSummaryBtn">Ringkasan shift</button>' +
+    '<button type="button" class="staging-toggle' + (state.newAlert ? ' is-on' : '') + '" id="newAlertToggle" aria-pressed="' + (state.newAlert ? 'true' : 'false') + '">Alert task baru: ' + (state.newAlert ? 'Aktif' : 'Nonaktif') + '</button>' +
+    '</span>';
+  bar.querySelectorAll('[data-staging-chip]').forEach((button) => button.addEventListener('click', () => {
+    const value = button.dataset.stagingChip || '';
+    if (value === state.stagingFilter) return;
+    setStagingFilterValue(value);
+  }));
+  $('#copyStagingLink').addEventListener('click', copyStagingLink);
+  $('#shiftSummaryBtn').addEventListener('click', openShiftSummary);
+  $('#newAlertToggle').addEventListener('click', toggleNewAlert);
+  bar.classList.remove('hidden');
+}
+function renderAreaLoad(options, selected) {
+  const panel = $('#areaLoadPanel');
+  const metaReady = Array.isArray(options) && options.length > 0 && options.every((opt) => opt && typeof opt.open === 'number' && typeof opt.done === 'number');
+  if (!metaReady) { panel.classList.add('hidden'); $('#areaLoadGrid').innerHTML = ''; return; }
+  const sorted = options.slice().sort((a, b) => ((b.open || 0) - (a.open || 0)) || String(a.name).localeCompare(String(b.name), 'id'));
+  const maxOpen = Math.max(1, ...sorted.map((opt) => opt.open || 0));
+  $('#areaLoadGrid').innerHTML = sorted.map((opt) => {
+    const pct = Math.round(((opt.open || 0) / maxOpen) * 100);
+    return '<button type="button" class="area-row' + (selected === opt.name ? ' active' : '') + '" data-area-row="' + escapeHtml(opt.name) + '">' +
+      '<div class="area-row-top"><strong>' + escapeHtml(opt.name) + '</strong><span>' + formatNumber(opt.open || 0) + ' terbuka / ' + formatNumber(opt.count || 0) + '</span></div>' +
+      '<div class="area-row-bar"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="area-row-sub">' + formatNumber(opt.done || 0) + ' selesai · Binded terbuka ' + formatNumber(opt.openBinded || 0) + '</div></button>';
+  }).join('');
+  $('#areaLoadGrid').querySelectorAll('[data-area-row]').forEach((button) => button.addEventListener('click', () => {
+    const value = button.dataset.areaRow || '';
+    setStagingFilterValue(state.stagingFilter === value ? '' : value);
+  }));
+  panel.classList.remove('hidden');
+}
+function renderStagingProgress(options, selected) {
+  const card = $('#statProgress');
+  const opt = selected ? options.find((item) => item && item.name === selected) : null;
+  const ready = Boolean(opt && typeof opt.done === 'number' && typeof opt.open === 'number');
+  $('#statsGrid').classList.toggle('has-progress', ready);
+  card.classList.toggle('hidden', !ready);
+  if (!ready) return;
+  const total = Number(opt.count || 0);
+  const done = Number(opt.done || 0);
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  $('#progressLabel').textContent = 'Progres ' + opt.name;
+  $('#progressValue').textContent = formatNumber(done) + ' / ' + formatNumber(total) + ' selesai (' + pct + '%)';
+  $('#progressBar').style.width = pct + '%';
+  $('#progressSub').textContent = formatNumber(opt.open || 0) + ' task terbuka · Binded terbuka ' + formatNumber(opt.openBinded || 0);
+}
+function copyStagingLink() {
+  let link = window.location.origin + window.location.pathname;
+  if (state.stagingFilter) link += '?staging=' + encodeURIComponent(state.stagingFilter);
+  const done = () => toast(state.stagingFilter ? 'Tautan area ' + state.stagingFilter + ' disalin.' : 'Tautan halaman disalin.');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, () => fallbackCopy(link, done));
+      return;
+    }
+  } catch (error) {}
+  fallbackCopy(link, done);
+}
+function fallbackCopy(text, done) {
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+    done();
+  } catch (error) {
+    toast('Tautan tidak dapat disalin otomatis: ' + text);
+  }
+}
+function openShiftSummary() {
+  const data = state.data || {};
+  const options = Array.isArray(data.stagingOptions)
+    ? data.stagingOptions.filter((opt) => opt && typeof opt.done === 'number' && typeof opt.open === 'number')
+    : [];
+  if (!options.length) { toast('Ringkasan shift belum didukung backend.'); return; }
+  let totalDone = 0;
+  let totalOpen = 0;
+  options.forEach((opt) => { totalDone += opt.done || 0; totalOpen += opt.open || 0; });
+  $('#shiftModalSummary').textContent = formatNumber(totalDone) + ' task selesai · ' + formatNumber(totalOpen) + ' task masih terbuka di ' + formatNumber(options.length) + ' staging area.' + (data.lastImport && data.lastImport.importedAt ? ' Data impor: ' + data.lastImport.importedAt + ' WIB.' : '');
+  const sorted = options.slice().sort((a, b) => ((b.open || 0) - (a.open || 0)) || String(a.name).localeCompare(String(b.name), 'id'));
+  $('#shiftModalList').innerHTML = sorted.map((opt) => {
+    const checkers = Array.isArray(opt.checkers) ? opt.checkers : [];
+    const checkerText = checkers.length
+      ? checkers.map((item) => escapeHtml(item.name) + ' (' + formatNumber(item.count) + ')').join(', ')
+      : 'Belum ada yang dicentang';
+    return '<div class="shift-area"><div class="shift-area-head"><strong>' + escapeHtml(opt.name) + '</strong><span>' + formatNumber(opt.done || 0) + ' selesai · ' + formatNumber(opt.open || 0) + ' terbuka</span></div><div class="shift-checkers">Pengecek: ' + checkerText + '</div></div>';
+  }).join('');
+  $('#shiftModal').classList.add('show');
+  $('#shiftModalClose').focus();
+}
+function closeShiftModal() { $('#shiftModal').classList.remove('show'); }
+function toggleNewAlert() {
+  state.newAlert = !state.newAlert;
+  saveNewAlert();
+  const button = $('#newAlertToggle');
+  if (button) {
+    button.classList.toggle('is-on', state.newAlert);
+    button.setAttribute('aria-pressed', state.newAlert ? 'true' : 'false');
+    button.textContent = 'Alert task baru: ' + (state.newAlert ? 'Aktif' : 'Nonaktif');
+  }
+  toast(state.newAlert ? 'Alert task baru aktif. Suara berbunyi untuk Binded ≥ ' + NEW_ALERT_MIN_BINDED + '.' : 'Alert task baru nonaktif.');
+}
+function syncCheckedByButton() {
+  const button = $('#checkedByMeBtn');
+  if (!button) return;
+  button.classList.toggle('is-on', state.checkedByMe);
+  button.setAttribute('aria-pressed', state.checkedByMe ? 'true' : 'false');
+  button.textContent = state.checkedByMe ? 'Dicentang oleh saya: ' + (getCheckerName() || 'saya') : 'Dicentang oleh saya';
+}
+function onCheckedByMeToggle() {
+  if (!state.checkedByMe && !getCheckerName()) {
+    const input = $('#checkerName');
+    if (input) input.focus();
+    showNotice('Isi nama pengecek terlebih dahulu untuk memfilter "Dicentang oleh saya".', 'error');
+    toast('Isi nama pengecek terlebih dahulu.');
+    return;
+  }
+  state.checkedByMe = !state.checkedByMe;
+  if (state.checkedByMe) {
+    state.checklistFilter = 'done';
+    document.querySelectorAll('[data-checklist-filter]').forEach((el) => el.classList.toggle('active', el.dataset.checklistFilter === 'done'));
+  }
+  syncCheckedByButton();
+  state.page = 1;
+  state.queryRevision += 1;
+  loadData();
+}
 $('#uploadBtn').addEventListener('click', () => $('#csvFile').click());
 $('#refreshBtn').addEventListener('click', () => loadData({ manual: true }));
 $('#csvFile').addEventListener('change', (event) => importSelectedFile(event.target.files && event.target.files[0]));
 $('#search').addEventListener('input', (event) => { state.search = event.target.value; state.queryRevision += 1; scheduleSearch(); });
 $('#statusFilter').addEventListener('change', (event) => { state.status = event.target.value; state.page = 1; state.queryRevision += 1; loadData(); });
-$('#stagingFilter').addEventListener('change', (event) => {
-  state.stagingFilter = event.target.value;
-  saveStagingFilter(state.stagingFilter);
-  state.page = 1;
-  state.queryRevision += 1;
-  loadData();
-});
+$('#stagingFilter').addEventListener('change', (event) => setStagingFilterValue(event.target.value));
 $('#bindedMode').addEventListener('change', onBindedModeChange);
 $('#applyBindedRange').addEventListener('click', () => applyManualBindedRange());
 $('#applyBindedBucket').addEventListener('click', applyBindedBucket);
@@ -991,8 +1320,15 @@ $('#bindedMax').addEventListener('input', () => { state.bindedUiDirty = true; })
 document.querySelectorAll('[data-binded-min]').forEach((button) => button.addEventListener('click', bindedQuickRange));
 $('#resetBindedFilter').addEventListener('click', () => applyBindedToken('all', 'all'));
 document.querySelectorAll('[data-checklist-filter]').forEach((button) => button.addEventListener('click', () => {
-  if (state.checklistFilter === button.dataset.checklistFilter) return;
-  state.checklistFilter = button.dataset.checklistFilter;
+  let changed = false;
+  if (state.checkedByMe) {
+    state.checkedByMe = false;
+    syncCheckedByButton();
+    changed = true;
+  }
+  const target = button.dataset.checklistFilter;
+  if (state.checklistFilter === target && !changed) return;
+  state.checklistFilter = target;
   state.page = 1;
   state.queryRevision += 1;
   document.querySelectorAll('[data-checklist-filter]').forEach((element) => element.classList.toggle('active', element === button));
@@ -1007,14 +1343,31 @@ document.querySelectorAll('.filter-btn').forEach((button) => button.addEventList
 }));
 $('#bindedToggle').addEventListener('click', () => setBindedPanelOpen(!state.bindedPanelOpen));
 $('#checkerName').value = getCheckerName();
-$('#checkerName').addEventListener('input', (event) => setCheckerName(event.target.value));
-$('#checkerName').addEventListener('blur', (event) => { event.target.value = setCheckerName(event.target.value); });
+$('#checkerName').addEventListener('input', (event) => {
+  setCheckerName(event.target.value);
+  if (state.checkedByMe) syncCheckedByButton();
+});
+$('#checkerName').addEventListener('blur', (event) => {
+  const before = getCheckerName();
+  event.target.value = setCheckerName(event.target.value);
+  syncCheckedByButton();
+  if (state.checkedByMe && getCheckerName() !== before) {
+    state.page = 1;
+    state.queryRevision += 1;
+    loadData();
+  }
+});
 setCheckerName($('#checkerName').value);
+$('#checkedByMeBtn').addEventListener('click', onCheckedByMeToggle);
+$('#shiftModalClose').addEventListener('click', closeShiftModal);
+$('#shiftModal').addEventListener('click', (event) => { if (event.target === event.currentTarget) closeShiftModal(); });
 $('#importCancel').addEventListener('click', () => closeImportModal(false));
 $('#importConfirm').addEventListener('click', () => closeImportModal(true));
 $('#importModal').addEventListener('click', (event) => { if (event.target === event.currentTarget) closeImportModal(false); });
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && $('#importModal').classList.contains('show')) closeImportModal(false);
+  if (event.key !== 'Escape') return;
+  if ($('#importModal').classList.contains('show')) closeImportModal(false);
+  if ($('#shiftModal').classList.contains('show')) closeShiftModal();
 });
 function goToPage(value) {
   if (!state.data) return;
