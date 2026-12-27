@@ -111,7 +111,7 @@
     <div class="mobile-list" id="mobileList"></div>
     <div id="emptyState" class="empty hidden"><strong id="emptyTitle">Belum ada data CSV</strong><span id="emptyCopy">Unggah CSV melalui tombol di bagian atas.</span></div>
     <div id="loading" class="loading">Menghubungkan ke backend…</div>
-    <div class="table-foot"><div class="foot-note"><span class="foot-icon">●</span><span>Checklist tersimpan di spreadsheet terpisah dari data CSV; penggantian CSV tidak mereset centang.</span></div><div class="pager"><button type="button" id="prevPage" aria-label="Halaman sebelumnya">‹</button><span id="pageLabel">Halaman 0 / 0</span><button type="button" id="nextPage" aria-label="Halaman berikutnya">›</button></div></div>
+    <div class="table-foot"><div class="foot-note"><span class="foot-icon">●</span><span>Checklist tersimpan di spreadsheet terpisah dari data CSV; penggantian CSV tidak mereset centang. Email pengecek dicatat di kolom Diperiksa Oleh.</span></div><div class="pager"><button type="button" id="prevPage" aria-label="Halaman sebelumnya">‹</button><span id="pageLabel">Halaman 0 / 0</span><button type="button" id="nextPage" aria-label="Halaman berikutnya">›</button></div></div>
   </section>
   <div class="preview-note">Data dimuat langsung dari spreadsheet internal melalui Apps Script; file CSV tidak disimpan di repositori GitHub.</div>
 </main>
@@ -122,7 +122,7 @@
 const APP_CONFIG = Object.freeze({
   backendUrl: 'https://script.google.com/macros/s/AKfycby_KHKN4Kwvulh-3H1hghGzEILzq_Q3t6iR5se0DJYCo1N-Z2i5uK7BFhUt89iYA07n/exec', // Replace with deployed Apps Script /exec URL.
   pageSize: 50,
-  maxUploadBytes: 6 * 1024 * 1024,
+  maxUploadBytes: 2 * 1024 * 1024,
   autoRefreshMs: 60 * 1000
 });
 const state = {
@@ -340,7 +340,10 @@ function checkedBox(item, compact) {
   const disabled = state.busyIds && state.busyIds.has(item.id);
   const label = compact ? ' class="m-check"' : ' class="check-wrap"';
   const suffix = compact ? 'Checklist' : '';
-  return '<label' + label + '><input type="checkbox" data-check="' + escapeHtml(item.id) + '" ' +
+  const checkTitle = item.checklistChecked && item.checklistBy
+    ? ' title="Dicentang oleh ' + escapeHtml(item.checklistBy) + (item.checklistAt ? ' · ' + escapeHtml(item.checklistAt) : '') + '"'
+    : '';
+  return '<label' + label + checkTitle + '><input type="checkbox" data-check="' + escapeHtml(item.id) + '" ' +
     (item.checklistChecked ? 'checked ' : '') + (disabled ? 'disabled ' : '') +
     'aria-label="Checklist ' + escapeHtml(item.id) + '">' + suffix + '</label>';
 }
@@ -722,9 +725,14 @@ async function onChecklistChange(event) {
   renderRows(state.data);
   let saved = false;
   try {
-    await postForm('setChecklist', { taskId: taskId, checked: nextValue }, 45000);
+    const response = await postForm('setChecklist', { taskId: taskId, checked: nextValue }, 45000);
+    const savedData = response && response.data ? response.data : {};
+    item.checklistBy = nextValue ? (savedData.checkedBy || '') : '';
+    item.checklistAt = nextValue ? (savedData.updatedAt || '') : '';
     saved = true;
-    toast(nextValue ? 'Checklist disimpan · task dipindahkan ke Done.' : 'Checklist dibatalkan · task kembali ke Belum Checklist.');
+    toast(nextValue
+      ? 'Checklist disimpan' + (item.checklistBy && item.checklistBy !== 'Tidak diketahui' ? ' oleh ' + item.checklistBy : '') + ' · task dipindahkan ke Done.'
+      : 'Checklist dibatalkan · task kembali ke Belum Checklist.');
   } catch (error) {
     item.checklistChecked = oldValue;
     showNotice(error.message, 'error');
@@ -748,7 +756,7 @@ async function readFileAsText(file) {
 async function importSelectedFile(file) {
   if (!file) return;
   if (!/\.csv$/i.test(file.name)) { toast('Pilih file berekstensi .csv.'); return; }
-  if (file.size > APP_CONFIG.maxUploadBytes) { toast('File terlalu besar; batas demo ini 6 MB.'); return; }
+  if (file.size > APP_CONFIG.maxUploadBytes) { toast('File terlalu besar; batas upload 2 MB.'); return; }
   const button = $('#uploadBtn');
   button.disabled = true;
   beginMutation();
@@ -757,7 +765,8 @@ async function importSelectedFile(file) {
   let importedSuccessfully = false;
   try {
     const content = await readFileAsText(file);
-    await postForm('importCsv', { filename: file.name, content: content }, 120000);
+    const importResponse = await postForm('importCsv', { filename: file.name, content: content }, 120000);
+    const importData = importResponse && importResponse.data ? importResponse.data : {};
     state.page = 1;
     state.search = '';
     $('#search').value = '';
@@ -765,7 +774,8 @@ async function importSelectedFile(file) {
     $('#statusFilter').value = '';
     state.queryRevision += 1;
     importedSuccessfully = true;
-    toast('CSV berhasil diimpor.');
+    const duplicateCount = Number(importData.duplicateRowsSkipped || 0);
+    toast('CSV berhasil diimpor.' + (duplicateCount > 0 ? ' ' + formatNumber(duplicateCount) + ' baris duplikat diabaikan.' : ''));
   } catch (error) {
     showNotice(error.message, 'error');
     toast('CSV tidak berhasil diimpor.');
