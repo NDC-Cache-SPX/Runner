@@ -1,0 +1,202 @@
+
+  try {
+    const result = await postForm('getDashboard', {
+      page: state.page,
+      pageSize: APP_CONFIG.pageSize,
+      search: state.search,
+      status: state.status,
+      category: state.activeCategory,
+      checklistFilter: state.checklistFilter,
+      bindedFilter: state.bindedFilter
+    }, 60000);
+
+    // A read started before an operator write may return an older snapshot.
+    if (state.mutationsInFlight > 0 || queryRevision !== state.queryRevision) {
+      state.refreshPending = true;
+      return false;
+    }
+
+    const capabilities = renderDashboard(result.data || {});
+    state.lastRefreshedAt = Date.now();
+    if (refreshMeta) refreshMeta.textContent = 'Terakhir diperbarui ' + refreshClockLabel() + ' WIB';
+    const backendWarnings = [];
+    if (!capabilities.checklistTabs) backendWarnings.push('Backend belum mendukung tab Belum Checklist/Done.');
+    if (!capabilities.bindedFilter) backendWarnings.push('Backend belum mendukung filter Binded Qty.');
+    if (backendWarnings.length) backendWarnings.push('Pasang Code.gs terbaru dan deploy versi baru. Fitur yang belum didukung disembunyikan agar hasil filter tidak menyesatkan.');
+    showNotice(backendWarnings.join(' '), backendWarnings.length ? 'error' : '');
+    state.connected = true;
+    return true;
+  } catch (error) {
+    state.connected = false;
+    state.csrfToken = '';
+    setConnection('error', 'Tidak terhubung');
+    showNotice(error.message + ' Jika diminta login, gunakan “Buka login backend”, lalu muat ulang.', 'error');
+    if (refreshMeta) refreshMeta.textContent = 'Refresh gagal · ' + refreshClockLabel() + ' WIB';
+    return false;
+  } finally {
+    state.refreshInFlight = false;
+    if (refreshButton) refreshButton.classList.remove('is-refreshing');
+    setRefreshButtonState();
+    setLoading(false);
+
+    if (state.refreshPending && state.mutationsInFlight === 0) {
+      state.refreshPending = false;
+      setTimeout(() => loadData({ silent: true }), 0);
+    }
+  }
+}
+
+function startAutoRefresh() {
+  if (state.autoRefreshTimer) clearInterval(state.autoRefreshTimer);
+  state.autoRefreshTimer = setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    if (state.mutationsInFlight > 0 || state.refreshInFlight) return;
+    loadData({ silent: true });
+  }, APP_CONFIG.autoRefreshMs);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (state.mutationsInFlight > 0 || state.refreshInFlight) return;
+  if (!state.lastRefreshedAt || Date.now() - state.lastRefreshedAt >= APP_CONFIG.autoRefreshMs) {
+    loadData({ silent: true });
+  }
+});
+function scheduleSearch() {
+  clearTimeout(state.debounceTimer);
+  state.debounceTimer = setTimeout(() => { state.page = 1; loadData(); }, 280);
+}
+async function onChecklistChange(event) {
+  const checkbox = event.currentTarget;
+  const taskId = checkbox.dataset.check;
+  const nextValue = checkbox.checked;
+  if (!state.busyIds) state.busyIds = new Set();
+  if (state.busyIds.has(taskId)) return;
+  const item = state.data && state.data.items && state.data.items.find((row) => row.id === taskId);
+  if (!item) return;
+  const oldValue = item.checklistChecked;
+  beginMutation();
+  item.checklistChecked = nextValue;
+  state.busyIds.add(taskId);
+  renderRows(state.data);
+  let saved = false;
+  try {
+    const response = await postForm('setChecklist', { taskId: taskId, checked: nextValue }, 45000);
+    const savedData = response && response.data ? response.data : {};
+    item.checklistBy = nextValue ? (savedData.checkedBy || '') : '';
+    item.checklistAt = nextValue ? (savedData.updatedAt || '') : '';
+    saved = true;
+    toast(nextValue
+      ? 'Checklist disimpan' + (item.checklistBy && item.checklistBy !== 'Tidak diketahui' ? ' oleh ' + item.checklistBy : '') + ' · task dipindahkan ke Done.'
+      : 'Checklist dibatalkan · task kembali ke Belum Checklist.');
+  } catch (error) {
+    item.checklistChecked = oldValue;
+    showNotice(error.message, 'error');
+    toast('Checklist belum tersimpan.');
+  } finally {
+    state.busyIds.delete(taskId);
+    renderRows(state.data);
+    endMutation({ suppressPendingRefresh: saved });
+  }
+  if (saved) await loadData({ manual: true });
+}
+async function readFileAsText(file) {
+  if (typeof file.text === 'function') return file.text();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('File CSV gagal dibaca pada browser.'));
+    reader.readAsText(file, 'UTF-8');
+  });
+}
+async function importSelectedFile(file) {
+  if (!file) return;
+  if (!/\.csv$/i.test(file.name)) { toast('Pilih file berekstensi .csv.'); return; }
+  if (file.size > APP_CONFIG.maxUploadBytes) { toast('File terlalu besar; batas upload 2 MB.'); return; }
+  const button = $('#uploadBtn');
+  button.disabled = true;
+  beginMutation();
+  showNotice('Membaca dan memvalidasi CSV…');
+  setLoading(true);
+  let importedSuccessfully = false;
+  try {
+    const content = await readFileAsText(file);
+    const importResponse = await postForm('importCsv', { filename: file.name, content: content }, 120000);
+    const importData = importResponse && importResponse.data ? importResponse.data : {};
+    state.page = 1;
+    state.search = '';
+    $('#search').value = '';
+    state.status = '';
+    $('#statusFilter').value = '';
+    state.queryRevision += 1;
+    importedSuccessfully = true;
+    const duplicateCount = Number(importData.duplicateRowsSkipped || 0);
+    toast('CSV berhasil diimpor.' + (duplicateCount > 0 ? ' ' + formatNumber(duplicateCount) + ' baris duplikat diabaikan.' : ''));
+  } catch (error) {
+    showNotice(error.message, 'error');
+    toast('CSV tidak berhasil diimpor.');
+  } finally {
+    setLoading(false);
+    button.disabled = false;
+    $('#csvFile').value = '';
+    endMutation({ suppressPendingRefresh: importedSuccessfully });
+  }
+  if (importedSuccessfully) await loadData({ manual: true });
+}
+
+$('#uploadBtn').addEventListener('click', () => $('#csvFile').click());
+$('#refreshBtn').addEventListener('click', () => loadData({ manual: true }));
+$('#csvFile').addEventListener('change', (event) => importSelectedFile(event.target.files && event.target.files[0]));
+$('#search').addEventListener('input', (event) => { state.search = event.target.value; state.queryRevision += 1; scheduleSearch(); });
+$('#statusFilter').addEventListener('change', (event) => { state.status = event.target.value; state.page = 1; state.queryRevision += 1; loadData(); });
+$('#bindedMode').addEventListener('change', onBindedModeChange);
+$('#applyBindedRange').addEventListener('click', () => applyManualBindedRange());
+$('#applyBindedBucket').addEventListener('click', applyBindedBucket);
+$('#bindedBucketStart').addEventListener('input', () => {
+  const step = Number(state.bindedMode) || 10;
+  const value = Number($('#bindedBucketStart').value || 0);
+  $('#bindedBucketExample').textContent = 'Rentang: ' + value + '–' + (value + step - 1);
+  state.bindedUiDirty = true;
+});
+$('#bindedMin').addEventListener('input', () => { state.bindedUiDirty = true; });
+$('#bindedMax').addEventListener('input', () => { state.bindedUiDirty = true; });
+document.querySelectorAll('[data-binded-min]').forEach((button) => button.addEventListener('click', bindedQuickRange));
+$('#resetBindedFilter').addEventListener('click', () => applyBindedToken('all', 'all'));
+document.querySelectorAll('[data-checklist-filter]').forEach((button) => button.addEventListener('click', () => {
+  if (state.checklistFilter === button.dataset.checklistFilter) return;
+  state.checklistFilter = button.dataset.checklistFilter;
+  state.page = 1;
+  state.queryRevision += 1;
+  document.querySelectorAll('[data-checklist-filter]').forEach((element) => element.classList.toggle('active', element === button));
+  loadData();
+}));
+document.querySelectorAll('.filter-btn').forEach((button) => button.addEventListener('click', () => {
+  state.activeCategory = button.dataset.cat;
+  state.page = 1;
+  state.queryRevision += 1;
+  document.querySelectorAll('.filter-btn').forEach((element) => element.classList.toggle('active', element === button));
+  loadData();
+}));
+$('#prevPage').addEventListener('click', () => { if (state.data && state.data.page > 1) { state.page = state.data.page - 1; state.queryRevision += 1; loadData(); } });
+$('#nextPage').addEventListener('click', () => { if (state.data && state.data.page < state.data.pageCount) { state.page = state.data.page + 1; state.queryRevision += 1; loadData(); } });
+
+if (configuredBackend()) {
+  $('#openBackend').href = APP_CONFIG.backendUrl;
+  $('#openBackend').classList.remove('hidden');
+  setConnection('', 'Menghubungkan…');
+  startAutoRefresh();
+  bootstrap().then(loadData).catch((error) => {
+    setConnection('error', 'Perlu login');
+    showNotice(error.message + ' Buka login backend dan muat ulang halaman.', 'error');
+    $('#emptyState').classList.remove('hidden');
+    $('#emptyTitle').textContent = 'Backend belum terhubung';
+    $('#emptyCopy').textContent = 'Pastikan URL deployment benar dan Anda sudah login ke akun Google.';
+    setLoading(false);
+  });
+} else {
+  setConnection('error', 'Backend belum disetel');
+  loadData();
+}
+</script>
+</body>
+</html>
