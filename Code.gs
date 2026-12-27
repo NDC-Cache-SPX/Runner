@@ -22,7 +22,7 @@ const APP_CONFIG = Object.freeze({
   maxDataRows: 50000,
   minBindedExclusive: 5, // Import only rows with Binded Order Quantity > 5.
   csrfTtlSeconds: 600,
-  cacheKey: 'dashboard_raw_data_v1',
+  cacheKey: 'dashboard_raw_data_v2',
   cacheTtlSeconds: 600
 });
 
