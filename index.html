@@ -43,13 +43,63 @@
     .mobile-card.new{background:#fffbea}
     .shift-list{display:grid;gap:8px;max-height:55vh;overflow:auto;margin-top:10px}.shift-area{border:1px solid var(--line);border-radius:10px;padding:9px 11px}.shift-area-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:750;color:#2f4a3b}.shift-area-head span{font-weight:600;color:#6b6f66;font-size:11px;white-space:nowrap}.shift-checkers{margin-top:4px;font-size:11px;color:#5e6f64;line-height:1.5}#shiftModal .modal{max-width:520px}
     @media(max-width:760px){.stats.has-progress{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-progress{grid-column:1/-1}.staging-bar{padding:0 12px 11px}.staging-tools{margin-left:0}.area-load{padding:12px}.area-load-grid{grid-template-columns:1fr;max-height:220px}.checklist-filter-wrap{flex-wrap:wrap}}
+    /* Peran, login, dan Tugas PIC */
+    .session-area{display:flex;align-items:center;gap:8px}
+    .role-pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:750;border-radius:20px;padding:7px 11px;background:#edf8f1;color:var(--green-dark)}.role-pill.pic{background:#eef4ff;color:#274d8f}.role-pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+    .role-user{font-size:12px;color:#5d6f64;font-weight:650}.logout-btn{border:1px solid var(--line);background:#fff;color:#52675c;border-radius:9px;padding:7px 11px;font:700 12px inherit;cursor:pointer}.logout-btn:hover{border-color:#9ac9aa;background:#fafffb}
+    .login-wrap{min-height:calc(100vh - 66px);display:grid;place-items:center;padding:28px 16px}.login-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(24,62,43,.08);width:100%;max-width:420px;padding:24px}.login-card h1{font-size:22px;margin:0 0 6px}.login-card p.lead{color:var(--muted);font-size:12px;margin:0 0 16px;line-height:1.5}
+    .role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.role-tab{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 8px;font:700 12px inherit;color:#5f7066;cursor:pointer}.role-tab.active{border-color:#7cc79a;background:#f0faf4;color:var(--green-dark)}.role-tab.pic.active{border-color:#a9c0ea;background:#f2f7ff;color:#274d8f}
+    .field{display:grid;gap:5px;margin-bottom:12px}.field label{font-size:12px;font-weight:700;color:#40574a}.field input{height:40px;border:1px solid #dfe7e2;border-radius:9px;padding:0 11px;font:inherit;font-size:13px;color:var(--ink);width:100%;outline:0}.field input:focus{border-color:#7cc79a;box-shadow:0 0 0 3px #0a9d5d14}.field .hint{font-size:11px;color:#8a958e}
+    .form-error{display:none;border:1px solid #f0c8c5;background:#fff3f2;color:#8a251c;border-radius:9px;padding:9px 11px;font-size:12px;margin-bottom:12px}.form-error.show{display:block}
+    .login-note{margin-top:14px;padding:10px 12px;border:1px dashed #cfdcd4;border-radius:10px;background:#f9fbfa;font-size:11px;color:#64756b;line-height:1.55}.login-note b{color:#35513f}.login-foot{margin-top:16px;text-align:center;font-size:11px;color:#90a097}
+    .locked-note{display:inline-flex;align-items:center;gap:6px;border-radius:16px;background:#edf8f1;color:var(--green-dark);padding:6px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+    .assign-body{padding:0 18px 16px}.letter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:11px}.letter-btn{min-width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;font:800 12px inherit;color:#4c6156;cursor:pointer;padding:0 9px}.letter-btn.active{background:#274d8f;border-color:#274d8f;color:#fff}
+    .pick-list{display:grid;gap:8px}.pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fcfdfc;flex-wrap:wrap}.pick-row.active{border-color:#7d9fd8;background:#f5f9ff}
+    .pick-name{font-weight:770;font-size:13px}.pick-meta{font-size:11px;color:var(--muted)}.pick-badge{display:inline-block;margin-left:6px;border-radius:12px;padding:2px 7px;background:#eef4ff;color:#274d8f;font-size:10px;font-weight:750}
+    .assign-btn{border:0;border-radius:9px;background:#274d8f;color:#fff;font:700 12px inherit;padding:8px 12px;cursor:pointer}.assign-btn:hover{background:#1e3c72}.assign-btn:disabled{opacity:.6;cursor:wait}
+    .assign-box{margin-top:12px;border:1px solid #d6e1f3;background:#f7faff;border-radius:11px;padding:12px}.assign-box h3{margin:0 0 6px;font-size:13px;font-weight:770}
+    .assign-task{display:flex;align-items:center;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid #e4ecf8;cursor:pointer}.assign-task:last-of-type{border-bottom:0}.assign-task input{accent-color:#274d8f;width:15px;height:15px}
+    .assign-quick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 2px}
+    .assign-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.assign-controls select{height:36px;border:1px solid #dfe7e2;border-radius:9px;padding:0 9px;font:inherit;font-size:12px;background:#fff}.assign-controls .secondary{height:36px}.assign-controls label{display:inline-flex;align-items:center;gap:6px}.assign-controls input[type="time"]{height:36px;border:1px solid #dfe7e2;border-radius:9px;padding:0 8px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
+    .assign-notice{margin-top:8px;font-size:12px;color:#087a48;font-weight:700}
+    .pick-tags{display:flex;flex-wrap:wrap;gap:4px}.pick-tags .pick-badge{margin-left:0}
+    #assignPanel,#historyPanel{margin-bottom:16px}
+    @media(max-width:760px){
+      .session-area{gap:6px}.role-user{display:none}.role-pill{font-size:11px;padding:6px 9px}.logout-btn{padding:6px 9px;font-size:11px}
+      .login-wrap{padding:18px 12px}.login-card{padding:19px}
+      .assign-body{padding:0 12px 13px}
+    }
   </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="brand-icon">CO</div><div>Cache Ops<small>SURABAYA RDC</small></div></div>
-  <div class="top-right"><div class="conn" id="connection"><i class="conn-dot"></i><span id="connectionText">Menghubungkan…</span></div><a id="openBackend" class="hidden" href="#" target="_blank" rel="noopener">Buka login backend</a></div>
+  <div class="top-right"><div id="sessionArea" class="session-area"></div><div class="conn" id="connection"><i class="conn-dot"></i><span id="connectionText">Menghubungkan…</span></div><a id="openBackend" class="hidden" href="#" target="_blank" rel="noopener">Buka login backend</a></div>
 </header>
+<section id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <h1>Masuk ke Cache Ops</h1>
+    <p class="lead">Pilih peran Anda. Runner melihat area sendiri; PIC melihat semua area.</p>
+    <div class="role-tabs" role="tablist" aria-label="Pilih peran">
+      <button class="role-tab active" id="tabRunner" type="button" role="tab" aria-selected="true">Runner</button>
+      <button class="role-tab pic" id="tabPic" type="button" role="tab" aria-selected="false">PIC</button>
+    </div>
+    <div id="loginError" class="form-error" role="alert"></div>
+    <form id="runnerForm" autocomplete="off">
+      <div class="field"><label for="opsId">OPS ID</label><input id="opsId" type="text" placeholder="Contoh: OPS-1024" maxlength="20"></div>
+      <div class="field"><label for="runnerName">Nama</label><input id="runnerName" type="text" placeholder="Nama lengkap Anda" maxlength="60"></div>
+      <button class="primary" style="width:100%" type="submit">Masuk sebagai Runner</button>
+      <div class="login-note"><b>Runner:</b> OPS ID dan nama harus cocok dengan tab <b>Petugas</b> di spreadsheet. Area staging diambil dari tab itu dan terkunci untuk runner.</div>
+    </form>
+    <form id="picForm" class="hidden" autocomplete="off">
+      <div class="field"><label for="picPassword">Password PIC</label><input id="picPassword" type="password" placeholder="Masukkan password PIC" maxlength="80"></div>
+      <button class="primary" style="width:100%" type="submit">Masuk sebagai PIC</button>
+      <div class="login-note"><b>PIC:</b> password disimpan di Script Properties Apps Script (<b>PIC_PASSWORD</b>), bukan di halaman ini.</div>
+    </form>
+    <div class="login-foot">Cache Ops · Surabaya RDC</div>
+  </div>
+</section>
+<div id="appScreen" class="hidden">
 <main>
   <div class="title-row">
     <div><h1>Cache Order Task</h1><p class="subtitle">Pantau Checklist Runner.</p></div>
@@ -64,6 +114,22 @@
   <section class="card area-load hidden" id="areaLoadPanel" aria-label="Beban per staging area">
     <div class="area-load-head"><h2>Beban per staging area</h2><span>Task terbuka per area. Klik area untuk fokus.</span></div>
     <div class="area-load-grid" id="areaLoadGrid"></div>
+  </section>
+  <section class="card hidden" id="assignPanel" aria-label="Tugas PIC">
+    <div class="card-head">
+      <div class="card-heading"><h2 class="card-title">Tugas PIC · pilih staging lalu beri tugas ke runner</h2><div class="card-sub">Pilih huruf untuk melihat staging yang mendekati, lalu bagikan semua task atau pilih sebagian.</div></div>
+    </div>
+    <div class="assign-body">
+      <div class="letter-bar" id="letterBar"></div>
+      <div class="pick-list" id="pickList"></div>
+      <div class="assign-box hidden" id="assignBox"></div>
+    </div>
+  </section>
+  <section class="card hidden" id="historyPanel" aria-label="Riwayat pembagian tugas">
+    <div class="card-head">
+      <div class="card-heading"><h2 class="card-title">Riwayat pembagian tugas</h2><div class="card-sub">Catatan tugas yang dibagikan PIC, terbaru di atas.</div></div>
+    </div>
+    <div class="assign-body" id="historyList"></div>
   </section>
   <section class="card">
     <div class="card-head">
@@ -136,7 +202,7 @@
     </div>
     <div class="staging-bar hidden" id="stagingBar" aria-label="Fokus staging area"></div>
     <div class="table-scroll" id="tableWrap">
-      <table><thead><tr><th>Cache Order Task</th><th style="text-align:center">Checklist</th><th>Total Qty</th><th class="binded-head">Binded Qty ↓</th><th>RTS Qty</th><th>Staging Area</th><th>Operator</th><th>Create Time</th><th>Complete Time</th><th>Status</th><th>Task Remark</th></tr></thead><tbody id="tbody"></tbody></table>
+      <table><thead><tr><th>Cache Order Task</th><th style="text-align:center">Checklist</th><th>Total Qty</th><th class="binded-head">Binded Qty ↓</th><th>RTS Qty</th><th>Staging Area</th><th>Operator</th><th>Create Time</th><th>Complete Time</th><th>Status</th><th>Task Remark</th><th>Ditugaskan ke</th><th>Batas waktu</th></tr></thead><tbody id="tbody"></tbody></table>
     </div>
     <div class="mobile-list" id="mobileList"></div>
     <div id="emptyState" class="empty hidden"><strong id="emptyTitle">Belum ada data CSV</strong><span id="emptyCopy">Unggah CSV melalui tombol di bagian atas.</span></div>
@@ -145,6 +211,7 @@
   </section>
   <div class="preview-note">Data dimuat langsung dari spreadsheet internal melalui Apps Script; file CSV tidak disimpan di repositori GitHub.</div>
 </main>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
   <div class="modal">
@@ -208,7 +275,17 @@ const state = {
   highlightTimer: null,
   audioCtx: null,
   autoRefreshTimer: null,
-  queryRevision: 0
+  queryRevision: 0,
+  session: null,
+  petugas: [],
+  history: [],
+  runnerTab: 'area',
+  letter: '',
+  assignArea: '',
+  assignTasks: null,
+  assignNotice: '',
+  assignDeadline: '',
+  assignBusy: false
 };
 const $ = (selector) => document.querySelector(selector);
 const frame = $('#backendFrame');
@@ -217,6 +294,36 @@ const STAGING_FILTER_KEY = 'cacheOrderStagingArea';
 const STAGING_USAGE_KEY = 'cacheOrderStagingUsage';
 const NEW_ALERT_KEY = 'cacheOrderNewTaskAlert';
 const NEW_ALERT_MIN_BINDED = 30;
+const SESSION_KEY = 'cacheOrderSession';
+function readSavedSession() {
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+    return parsed && parsed.token && parsed.role ? parsed : null;
+  } catch (error) { return null; }
+}
+function saveSession(session) {
+  try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (error) {}
+}
+function clearSavedSession() {
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (error) {}
+}
+function renderSessionArea() {
+  const area = $('#sessionArea');
+  if (!area) return;
+  const session = state.session;
+  if (!session) { area.innerHTML = ''; return; }
+  if (session.role === 'runner') {
+    area.innerHTML = '<span class="role-pill"><i></i>Runner · ' + escapeHtml(session.area || '—') + '</span>' +
+      '<span class="role-user">' + escapeHtml(session.opsId || '') + ' · ' + escapeHtml(session.name || '') + '</span>' +
+      '<button type="button" class="logout-btn" id="logoutBtn">Keluar</button>';
+  } else {
+    area.innerHTML = '<span class="role-pill pic"><i></i>PIC</span>' +
+      '<span class="role-user">' + escapeHtml(session.name || 'PIC Shift') + '</span>' +
+      '<button type="button" class="logout-btn" id="logoutBtn">Keluar</button>';
+  }
+  const button = $('#logoutBtn');
+  if (button) button.addEventListener('click', logout);
+}
 function getSavedStagingFilter() {
   try { return String(localStorage.getItem(STAGING_FILTER_KEY) || '').trim().slice(0, 120); } catch (error) { return ''; }
 }
@@ -444,6 +551,7 @@ async function postFormNow(action, payload, timeoutMs) {
     action: action,
     requestId: requestId,
     csrfToken: state.csrfToken,
+    sessionToken: state.session ? state.session.token : '',
     payload: JSON.stringify(payload || {})
   };
   Object.keys(fields).forEach((name) => {
@@ -485,7 +593,9 @@ window.addEventListener('message', (event) => {
   const result = message.payload || {};
   if (result.csrfToken) state.csrfToken = result.csrfToken;
   if (!result.ok) {
-    pending.reject(new Error(result.error || 'Permintaan backend gagal.'));
+    const error = new Error(result.error || 'Permintaan backend gagal.');
+    error.code = result.code || '';
+    pending.reject(error);
     return;
   }
   if (result.kind !== 'bootstrap') {
@@ -544,7 +654,9 @@ function renderRows(data) {
     '<td class="time">' + escapeHtml(item.createTime || '—') + '</td>' +
     '<td class="time">' + escapeHtml(item.completeTime || '—') + '</td>' +
     '<td>' + statusHtml(item.status) + '</td>' +
-    '<td>' + categoriesHtml(item.categories) + (item.remark ? '<span> ' + escapeHtml(item.remark) + '</span>' : '') + '</td></tr>').join('');
+    '<td>' + categoriesHtml(item.categories) + (item.remark ? '<span> ' + escapeHtml(item.remark) + '</span>' : '') + '</td>' +
+    '<td>' + (item.assignedTo ? escapeHtml(item.assignedTo) + '<span class="pick-badge">dari PIC</span>' : '—') + '</td>' +
+    '<td>' + (item.deadline && item.assignedTo ? '<span class="pick-badge">' + escapeHtml(item.deadline) + '</span>' : '—') + '</td></tr>').join('');
 
   mobile.innerHTML = items.map((item) => '<article class="mobile-card' + (state.highlightIds && state.highlightIds.has(item.id) ? ' new' : '') + '">' +
     '<div class="m-head"><div class="m-id">' + escapeHtml(item.id) + '</div><div class="m-status">' + statusHtml(item.status) + '</div></div>' +
@@ -555,6 +667,7 @@ function renderRows(data) {
       '<div class="m-metric"><div class="m-label">RTS QTY</div><div class="m-value">' + formatNumber(item.rts) + '</div></div>' +
       '<div class="m-metric"><div class="m-label">STAGING</div><div class="m-value">' + escapeHtml(item.staging || '—') + '</div></div></div>' +
     '<div class="m-person">Operator: ' + escapeHtml(item.operator || '—') + '</div>' +
+    '<div class="m-person">Ditugaskan ke: ' + escapeHtml(item.assignedTo || '—') + (item.deadline ? ' · batas ' + escapeHtml(item.deadline) : '') + '</div>' +
     '<div class="m-time"><span>Complete Time</span><strong>' + escapeHtml(item.completeTime || '—') + '</strong></div>' +
     '<div class="m-foot"><span class="m-remark">Task Remark: ' + escapeHtml(item.remark || '—') + '</span>' + checkedBox(item, true) + '</div></article>').join('');
 
@@ -716,6 +829,17 @@ function bindedQuickRange(event) {
 
 function renderDashboard(data) {
   state.data = data;
+  const session = state.session || { role: 'runner', area: '', name: '' };
+  const isRunner = session.role === 'runner';
+  state.petugas = Array.isArray(data.petugas) ? data.petugas : [];
+  state.history = Array.isArray(data.history) ? data.history : [];
+  if (isRunner) { state.checkerName = session.name || ''; state.stagingFilter = ''; }
+  $('#checkerField').classList.toggle('hidden', isRunner);
+  $('#uploadBtn').classList.toggle('hidden', isRunner);
+  const subtitle = document.querySelector('.title-row .subtitle');
+  if (subtitle) subtitle.textContent = isRunner
+    ? (session.opsId || '') + ' · ' + (session.name || '') + (state.runnerTab === 'mine' ? ' · semua tugas dari PIC untuk Anda.' : ' · tampilan runner, fokus area ' + (session.area || '—') + '.')
+    : 'Pantau Checklist Runner.';
   const hasChecklistTabs = Boolean(data.checklistCounts &&
     typeof data.checklistCounts.open === 'number' &&
     typeof data.checklistCounts.done === 'number' &&
@@ -725,7 +849,7 @@ function renderDashboard(data) {
   const stagingOptions = Array.isArray(data.stagingOptions) ? data.stagingOptions : null;
   const hasStagingFilter = Boolean(stagingOptions);
   const hasStagingMeta = hasStagingFilter && stagingOptions.some((opt) => opt && typeof opt.open === 'number' && typeof opt.done === 'number');
-  $('#stagingFilter').classList.toggle('hidden', !hasStagingFilter);
+  $('#stagingFilter').classList.toggle('hidden', !hasStagingFilter || isRunner);
   if (hasStagingFilter) {
     state.stagingFilter = typeof data.stagingFilter === 'string' && data.stagingFilter !== 'all' ? data.stagingFilter : '';
     const stagingSelect = $('#stagingFilter');
@@ -738,9 +862,16 @@ function renderDashboard(data) {
     stagingSelect.value = state.stagingFilter;
     stagingSelect.classList.toggle('is-active', Boolean(state.stagingFilter));
     if (hasStagingMeta) {
-      renderStagingBar(stagingOptions, state.stagingFilter);
-      renderAreaLoad(stagingOptions, state.stagingFilter);
-      renderStagingProgress(stagingOptions, state.stagingFilter);
+      if (isRunner) {
+        renderRunnerBar(stagingOptions);
+        $('#areaLoadPanel').classList.add('hidden');
+        $('#statProgress').classList.add('hidden');
+        $('#statsGrid').classList.remove('has-progress');
+      } else {
+        renderStagingBar(stagingOptions, state.stagingFilter);
+        renderAreaLoad(stagingOptions, state.stagingFilter);
+        renderStagingProgress(stagingOptions, state.stagingFilter);
+      }
     } else {
       $('#stagingBar').classList.add('hidden');
       $('#areaLoadPanel').classList.add('hidden');
@@ -827,6 +958,12 @@ function renderDashboard(data) {
   $('#prevPage').disabled = pageNow <= 1;
   $('#nextPage').disabled = pageNow >= pageCountNow;
   renderRows(data);
+  if (isRunner) {
+    $('#assignPanel').classList.add('hidden');
+    $('#historyPanel').classList.add('hidden');
+  } else {
+    renderAssignPanel();
+  }
   return { checklistTabs: hasChecklistTabs, bindedFilter: hasBindedFilter, stagingFilter: hasStagingFilter, stagingMeta: hasStagingMeta, checkedByFilter: hasCheckedByFilter };
 }
 function setLoading(value) {
@@ -906,6 +1043,7 @@ async function loadData(options) {
   if (!silent && !state.data) setLoading(true);
 
   try {
+    const isRunnerScope = Boolean(state.session && state.session.role === 'runner');
     const result = await postForm('getDashboard', {
       page: state.page,
       pageSize: APP_CONFIG.pageSize,
@@ -914,8 +1052,9 @@ async function loadData(options) {
       category: state.activeCategory,
       checklistFilter: state.checklistFilter,
       bindedFilter: state.bindedFilter,
-      stagingFilter: state.stagingFilter,
-      checkedBy: state.checkedByMe ? getCheckerName() : ''
+      stagingFilter: isRunnerScope ? '' : state.stagingFilter,
+      checkedBy: state.checkedByMe ? getCheckerName() : '',
+      assignedToMe: isRunnerScope && state.runnerTab === 'mine'
     }, 60000);
 
     // A read started before an operator write may return an older snapshot.
@@ -925,7 +1064,7 @@ async function loadData(options) {
     }
 
     const alertItems = Array.isArray(result.data && result.data.items) ? result.data.items : [];
-    const alertSignature = [state.page, state.search, state.status, state.activeCategory, state.checklistFilter, state.bindedFilter, state.stagingFilter, state.checkedByMe ? getCheckerName().toLowerCase() : ''].join('\u001f');
+    const alertSignature = [state.session ? state.session.role + ':' + (state.session.opsId || '') : '', state.runnerTab, state.page, state.search, state.status, state.activeCategory, state.checklistFilter, state.bindedFilter, state.stagingFilter, state.checkedByMe ? getCheckerName().toLowerCase() : ''].join('\u001f');
     let newAlertItems = [];
     let knownIds = state.knownIdsBySignature.get(alertSignature);
     if (!knownIds) {
@@ -975,6 +1114,10 @@ async function loadData(options) {
     state.connected = true;
     return true;
   } catch (error) {
+    if (error && error.code === 'AUTH' && state.session) {
+      handleAuthLost('Sesi berakhir. Silakan masuk lagi.');
+      return false;
+    }
     state.connected = false;
     state.csrfToken = '';
     setConnection('error', 'Tidak terhubung');
@@ -997,6 +1140,7 @@ async function loadData(options) {
 function startAutoRefresh() {
   if (state.autoRefreshTimer) clearInterval(state.autoRefreshTimer);
   state.autoRefreshTimer = setInterval(() => {
+    if (!state.session) return;
     if (document.visibilityState !== 'visible') return;
     if (state.mutationsInFlight > 0 || state.refreshInFlight) return;
     loadData({ silent: true });
@@ -1004,6 +1148,7 @@ function startAutoRefresh() {
 }
 
 document.addEventListener('visibilitychange', () => {
+  if (!state.session) return;
   if (document.visibilityState !== 'visible') return;
   if (state.mutationsInFlight > 0 || state.refreshInFlight) return;
   if (!state.lastRefreshedAt || Date.now() - state.lastRefreshedAt >= APP_CONFIG.autoRefreshMs) {
@@ -1214,6 +1359,245 @@ function renderStagingProgress(options, selected) {
   $('#progressBar').style.width = pct + '%';
   $('#progressSub').textContent = formatNumber(opt.open || 0) + ' task terbuka · Binded terbuka ' + formatNumber(opt.openBinded || 0);
 }
+/* ---------- Peran runner: tab Area / Tugas Saya ---------- */
+function areaMatches_(staging, area) {
+  const s = String(staging || '').trim().toUpperCase();
+  const a = String(area || '').trim().toUpperCase();
+  return Boolean(a && s && (s === a || s.indexOf(a) === 0));
+}
+function renderRunnerBar(options) {
+  const bar = $('#stagingBar');
+  const session = state.session || {};
+  const areaOpen = options.filter((opt) => opt && areaMatches_(opt.name, session.area)).reduce((sum, opt) => sum + Number(opt.open || 0), 0);
+  const assignedOpen = Number((state.data && state.data.stats && state.data.stats.runnerAssignedOpen) || 0);
+  bar.innerHTML =
+    '<button type="button" class="staging-chip' + (state.runnerTab === 'mine' ? '' : ' active') + '" data-rtab="area">Area ' + escapeHtml(session.area || '—') + ' · ' + formatNumber(areaOpen) + ' terbuka</button>' +
+    '<button type="button" class="staging-chip' + (state.runnerTab === 'mine' ? ' active' : '') + '" data-rtab="mine">Tugas Saya · ' + formatNumber(assignedOpen) + '</button>' +
+    '<span class="staging-tools"><button type="button" class="staging-toggle' + (state.newAlert ? ' is-on' : '') + '" id="newAlertToggle" aria-pressed="' + (state.newAlert ? 'true' : 'false') + '">Alert task baru: ' + (state.newAlert ? 'Aktif' : 'Nonaktif') + '</button></span>';
+  bar.querySelectorAll('[data-rtab]').forEach((button) => button.addEventListener('click', () => {
+    if (state.runnerTab === button.dataset.rtab) return;
+    state.runnerTab = button.dataset.rtab;
+    state.page = 1;
+    state.queryRevision += 1;
+    loadData();
+  }));
+  $('#newAlertToggle').addEventListener('click', toggleNewAlert);
+  bar.classList.remove('hidden');
+}
+
+/* ---------- Tugas PIC: filter abjad, bagi tugas, riwayat ---------- */
+function assignAreas_() {
+  const options = Array.isArray(state.data && state.data.stagingOptions) ? state.data.stagingOptions : [];
+  return options.filter((opt) => opt && opt.name).map((opt) => ({
+    name: opt.name,
+    open: Number(opt.open || 0),
+    assignedTo: Array.isArray(opt.assignedTo) ? opt.assignedTo : []
+  }));
+}
+function matchingAssignAreas_(letter) {
+  const L = String(letter || '').toUpperCase();
+  const list = assignAreas_();
+  if (!L) return list;
+  const prefix = list.filter((area) => area.name.toUpperCase().indexOf(L) === 0);
+  const contains = list.filter((area) => area.name.toUpperCase().indexOf(L) !== 0 && area.name.toUpperCase().indexOf(L) >= 0);
+  return prefix.concat(contains);
+}
+function runnerCandidates_(area) {
+  const roster = state.petugas || [];
+  const inArea = roster.filter((person) => areaMatches_(area, person.area));
+  return inArea.length ? inArea : roster;
+}
+function renderAssignPanel() {
+  const panel = $('#assignPanel');
+  if (!state.session || state.session.role !== 'pic') {
+    panel.classList.add('hidden');
+    state.assignTasks = null;
+    renderHistoryPanel();
+    return;
+  }
+  panel.classList.remove('hidden');
+  const all = assignAreas_();
+  if (state.assignArea && !all.some((area) => area.name === state.assignArea)) {
+    state.assignArea = '';
+    state.assignTasks = null;
+  }
+  const letters = [...new Set(all.map((area) => area.name[0].toUpperCase()).filter(Boolean))].sort();
+  const matched = matchingAssignAreas_(state.letter);
+  $('#letterBar').innerHTML = '<button type="button" class="letter-btn' + (state.letter ? '' : ' active') + '" data-letter="">Semua</button>' +
+    letters.map((letter) => '<button type="button" class="letter-btn' + (state.letter === letter ? ' active' : '') + '" data-letter="' + escapeHtml(letter) + '">' + escapeHtml(letter) + '</button>').join('') +
+    '<span class="pick-meta">' + (state.letter ? 'Staging yang mendekati huruf ' + escapeHtml(state.letter) + ': ' + matched.length + ' area' : 'Pilih huruf untuk memfilter staging.') + '</span>';
+  $('#letterBar').querySelectorAll('.letter-btn').forEach((button) => button.addEventListener('click', () => {
+    state.letter = button.dataset.letter;
+    state.assignArea = '';
+    state.assignTasks = null;
+    state.assignNotice = '';
+    renderAssignPanel();
+  }));
+
+  $('#pickList').innerHTML = matched.length ? matched.map((area) => {
+    const people = runnerCandidates_(area.name).map((person) => person.name);
+    return '<div class="pick-row' + (state.assignArea === area.name ? ' active' : '') + '">' +
+      '<div><span class="pick-name">' + escapeHtml(area.name) + '</span><span class="pick-badge">' + formatNumber(area.open) + ' task terbuka</span>' +
+      (area.assignedTo.length ? '<span class="pick-badge">Ditugaskan ke ' + escapeHtml(area.assignedTo.join(', ')) + '</span>' : '') +
+      '<div class="pick-meta">Petugas area ini: ' + (people.length ? escapeHtml(people.join(', ')) : 'belum ada di tab Petugas') + '</div></div>' +
+      '<button type="button" class="assign-btn" data-pick="' + escapeHtml(area.name) + '">Bagi tugas</button></div>';
+  }).join('') : '<div class="pick-meta">Tidak ada staging' + (state.letter ? ' yang mendekati huruf ' + escapeHtml(state.letter) : '') + '.</div>';
+  $('#pickList').querySelectorAll('.assign-btn').forEach((button) => button.addEventListener('click', () => {
+    if (state.assignArea === button.dataset.pick) {
+      state.assignArea = '';
+      state.assignTasks = null;
+      state.assignNotice = '';
+      renderAssignPanel();
+      return;
+    }
+    state.assignArea = button.dataset.pick;
+    state.assignTasks = null;
+    state.assignNotice = '';
+    renderAssignPanel();
+    loadStagingTasks(state.assignArea);
+  }));
+
+  const box = $('#assignBox');
+  const noticeHtml = () => state.assignNotice ? '<div class="assign-notice">✔ ' + escapeHtml(state.assignNotice) + '</div>' : '';
+  if (!state.assignArea) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    renderHistoryPanel();
+    return;
+  }
+  box.classList.remove('hidden');
+  if (!state.assignTasks || state.assignTasks.stagingArea !== state.assignArea) {
+    box.innerHTML = '<div class="pick-meta">Memuat task staging ' + escapeHtml(state.assignArea) + '…</div>' + noticeHtml();
+    renderHistoryPanel();
+    return;
+  }
+  const roster = state.petugas || [];
+  const tasks = Array.isArray(state.assignTasks.tasks) ? state.assignTasks.tasks : [];
+  const pending = tasks.filter((task) => !task.assignedTo).length;
+  const candidates = runnerCandidates_(state.assignArea);
+  if (!roster.length) {
+    box.innerHTML = '<h3>Staging ' + escapeHtml(state.assignArea) + '</h3><div class="pick-meta">Tab Petugas masih kosong. Isi OPS ID, Nama, Staging Area, dan Operator di spreadsheet, lalu muat ulang. Contoh: OPS-1024 | Rudi | A | Andi, Budi.</div>' + noticeHtml();
+    renderHistoryPanel();
+    return;
+  }
+  if (!tasks.length) {
+    box.innerHTML = '<h3>Staging ' + escapeHtml(state.assignArea) + ' · 0 task terbuka</h3><div class="pick-meta">Semua task di staging ini sudah selesai.</div>' + noticeHtml();
+    renderHistoryPanel();
+    return;
+  }
+  const orderedRoster = candidates.concat(roster.filter((person) => candidates.indexOf(person) < 0));
+  box.innerHTML = '<h3>Staging ' + escapeHtml(state.assignArea) + ' · ' + formatNumber(tasks.length) + ' task terbuka' + (state.assignTasks.truncated ? ' (500 pertama)' : '') + '</h3>' +
+    tasks.map((task) => '<label class="assign-task"><input type="checkbox" data-assign-task="' + escapeHtml(task.id) + '"' + (task.assignedTo ? '' : ' checked') + '><span class="id-cell">' + escapeHtml(task.id) + '</span><span>' + formatNumber(task.binded) + ' binded · ' + escapeHtml(task.operator || '—') + '</span>' + (task.assignedTo ? '<span class="pick-badge">Sudah: ' + escapeHtml(task.assignedTo) + (task.deadline ? ' · ' + escapeHtml(task.deadline) : '') + '</span>' : '') + '</label>').join('') +
+    '<div class="assign-quick"><button type="button" class="staging-toggle" id="assignCheckAll">Pilih semua</button><button type="button" class="staging-toggle" id="assignCheckNone">Kosongkan</button><span class="pick-meta">' + formatNumber(pending) + ' task belum ditugaskan</span></div>' +
+    '<div class="assign-controls"><label class="pick-meta">Runner <select id="assignRunner" aria-label="Pilih runner">' +
+    orderedRoster.map((person) => '<option value="' + escapeHtml(person.opsId) + '">' + escapeHtml(person.name) + ' · area ' + escapeHtml(person.area || '—') + ((person.operators && person.operators.length) ? ' · ' + escapeHtml(person.operators.join(', ')) : '') + '</option>').join('') +
+    '</select></label><label class="pick-meta">Batas waktu <input type="time" id="assignDeadline" value="' + escapeHtml(state.assignDeadline) + '" aria-label="Batas waktu"></label></div>' +
+    '<div class="assign-controls"><button type="button" class="assign-btn" id="assignAll"' + (state.assignBusy ? ' disabled' : '') + '>Bagikan semua (' + formatNumber(tasks.length) + ' task)</button>' +
+    '<button type="button" class="assign-btn" id="assignBalanced"' + (state.assignBusy ? ' disabled' : '') + '>Bagi rata</button>' +
+    '<button type="button" class="assign-btn" id="assignOperator"' + (state.assignBusy ? ' disabled' : '') + '>Bagi per operator</button>' +
+    '<button type="button" class="secondary" id="assignSubmit"' + (state.assignBusy ? ' disabled' : '') + '>Beri tugas yang dicentang</button></div>' +
+    '<div class="pick-meta">Bagi rata membagi task terbuka ke runner area ini, mulai dari yang beban Binded-nya paling ringan. Bagi per operator mengirim tiap operator ke runner yang biasa menanganinya. Runner melihat tugas ini di tab "Tugas Saya".</div>' + noticeHtml();
+
+  const checkboxes = () => [...box.querySelectorAll('input[type="checkbox"][data-assign-task]')];
+  box.querySelector('#assignDeadline').addEventListener('change', (event) => { state.assignDeadline = event.target.value; });
+  box.querySelector('#assignCheckAll').addEventListener('click', () => checkboxes().forEach((checkbox) => { checkbox.checked = true; }));
+  box.querySelector('#assignCheckNone').addEventListener('click', () => checkboxes().forEach((checkbox) => { checkbox.checked = false; }));
+  const deadlineNote = () => state.assignDeadline ? ' Batas waktu ' + state.assignDeadline + '.' : '';
+  const runnerByOpsId = (opsId) => orderedRoster.find((person) => person.opsId === opsId) || roster[0];
+  box.querySelector('#assignAll').addEventListener('click', () => {
+    const runner = runnerByOpsId(box.querySelector('#assignRunner').value);
+    const groups = [{ opsId: runner.opsId, name: runner.name, ids: tasks.map((task) => task.id) }];
+    runAssign_(groups, 'Bagikan semua', 'Semua ' + tasks.length + ' task di staging ' + state.assignArea + ' dibagikan ke ' + runner.name + '.' + deadlineNote());
+  });
+  box.querySelector('#assignSubmit').addEventListener('click', () => {
+    const runner = runnerByOpsId(box.querySelector('#assignRunner').value);
+    const ids = checkboxes().filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.dataset.assignTask);
+    if (!ids.length) { state.assignNotice = 'Centang minimal satu task.'; renderAssignPanel(); return; }
+    runAssign_([{ opsId: runner.opsId, name: runner.name, ids: ids }], 'Pilih sebagian', ids.length + ' task di staging ' + state.assignArea + ' ditugaskan ke ' + runner.name + '.' + deadlineNote());
+  });
+  box.querySelector('#assignBalanced').addEventListener('click', () => {
+    const pool = tasks.filter((task) => !task.assignedTo);
+    const targets = pool.length ? pool : tasks;
+    const cand = candidates.map((person) => ({ opsId: person.opsId, name: person.name, load: Number(person.load || 0), ids: [] }));
+    targets.slice().sort((a, b) => Number(b.binded || 0) - Number(a.binded || 0)).forEach((task) => {
+      cand.sort((a, b) => a.load - b.load);
+      cand[0].load += Number(task.binded || 0);
+      cand[0].ids.push(task.id);
+    });
+    const groups = cand.filter((person) => person.ids.length);
+    const summary = groups.map((person) => person.name + ' ' + person.ids.length + ' task (' + formatNumber(person.ids.reduce((sum, id) => sum + Number((tasks.find((task) => task.id === id) || {}).binded || 0), 0)) + ' binded)').join(', ');
+    runAssign_(groups, 'Bagi rata', 'Bagi rata ' + targets.length + ' task di staging ' + state.assignArea + ': ' + summary + '.' + deadlineNote());
+  });
+  box.querySelector('#assignOperator').addEventListener('click', () => {
+    const pool = tasks.filter((task) => !task.assignedTo);
+    const targets = pool.length ? pool : tasks;
+    const byOperator = new Map();
+    targets.forEach((task) => {
+      const operator = String(task.operator || '—');
+      if (!byOperator.has(operator)) byOperator.set(operator, []);
+      byOperator.get(operator).push(task.id);
+    });
+    const groups = [];
+    const notes = [];
+    byOperator.forEach((ids, operator) => {
+      const handler = roster.find((person) => (person.operators || []).some((op) => op.toLowerCase() === operator.toLowerCase())) || candidates[0] || roster[0];
+      groups.push({ opsId: handler.opsId, name: handler.name, ids: ids });
+      notes.push(operator + ' → ' + handler.name + ' (' + ids.length + ' task)');
+    });
+    runAssign_(groups, 'Bagi per operator', 'Bagi per operator di staging ' + state.assignArea + ': ' + notes.join(', ') + '.' + deadlineNote());
+  });
+  renderHistoryPanel();
+}
+async function loadStagingTasks(area) {
+  try {
+    const response = await postForm('getStagingTasks', { stagingArea: area }, 45000);
+    if (state.assignArea !== area) return;
+    state.assignTasks = response.data || { stagingArea: area, tasks: [], truncated: false };
+  } catch (error) {
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    if (state.assignArea !== area) return;
+    state.assignTasks = null;
+    state.assignNotice = error.message || 'Task staging gagal dimuat.';
+  }
+  renderAssignPanel();
+}
+async function runAssign_(groups, mode, noticeText) {
+  if (state.assignBusy) return;
+  const payloadGroups = groups.filter((group) => group.ids.length).map((group) => ({ runnerName: group.name, runnerOpsId: group.opsId, ids: group.ids }));
+  if (!payloadGroups.length) { state.assignNotice = 'Centang minimal satu task.'; renderAssignPanel(); return; }
+  state.assignBusy = true;
+  state.assignNotice = '';
+  renderAssignPanel();
+  try {
+    await postForm('assignTasks', { stagingArea: state.assignArea, deadline: state.assignDeadline || '', mode: mode, groups: payloadGroups }, 60000);
+    state.assignBusy = false;
+    state.assignNotice = noticeText;
+    toast('Tugas dibagikan ke runner.');
+    state.assignTasks = null;
+    await loadData({ manual: true, keepNotice: true });
+    if (state.assignArea) await loadStagingTasks(state.assignArea);
+    else renderAssignPanel();
+  } catch (error) {
+    state.assignBusy = false;
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    state.assignNotice = error.message || 'Tugas gagal disimpan.';
+    toast('Tugas belum tersimpan.');
+    renderAssignPanel();
+  }
+}
+function renderHistoryPanel() {
+  const panel = $('#historyPanel');
+  const isPic = Boolean(state.session && state.session.role === 'pic');
+  panel.classList.toggle('hidden', !isPic);
+  if (!isPic) return;
+  const logs = state.history || [];
+  $('#historyList').innerHTML = logs.length ? logs.map((entry) =>
+    '<div class="pick-row"><div><span class="pick-name">' + escapeHtml(entry.runner) + '</span><span class="pick-badge">' + formatNumber(entry.count) + ' task · ' + escapeHtml(entry.mode || '') + '</span>' +
+    '<div class="pick-meta">' + escapeHtml(entry.time || '') + ' · staging ' + escapeHtml(entry.area || '') + ' · oleh ' + escapeHtml(entry.by || '') + (entry.deadline ? ' · batas ' + escapeHtml(entry.deadline) : '') + '</div></div>' +
+    '<div class="pick-tags">' + (entry.ids || []).map((id) => '<span class="pick-badge">' + escapeHtml(id) + '</span>').join('') + '</div></div>').join('')
+    : '<div class="pick-meta">Belum ada tugas yang dibagikan. Riwayat muncul setelah PIC membagikan task.</div>';
+}
+
 function copyStagingLink() {
   let link = window.location.origin + window.location.pathname;
   if (state.stagingFilter) link += '?staging=' + encodeURIComponent(state.stagingFilter);
@@ -1384,22 +1768,169 @@ $('#nextPage').addEventListener('click', () => { if (state.data && state.data.pa
 $('#pageInput').addEventListener('change', (event) => goToPage(event.target.value));
 $('#pageInput').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); goToPage(event.target.value); } });
 
+function showLoginTab(tab) {
+  const isRunner = tab !== 'pic';
+  $('#tabRunner').classList.toggle('active', isRunner);
+  $('#tabPic').classList.toggle('active', !isRunner);
+  $('#tabRunner').setAttribute('aria-selected', String(isRunner));
+  $('#tabPic').setAttribute('aria-selected', String(!isRunner));
+  $('#runnerForm').classList.toggle('hidden', !isRunner);
+  $('#picForm').classList.toggle('hidden', isRunner);
+  $('#loginError').classList.remove('show');
+  $('#loginError').textContent = '';
+}
+function loginError(message) {
+  const box = $('#loginError');
+  box.textContent = message;
+  box.classList.add('show');
+}
+function showLoginScreen(message) {
+  $('#appScreen').classList.add('hidden');
+  $('#loginScreen').classList.remove('hidden');
+  if (message) loginError(message); else { $('#loginError').classList.remove('show'); $('#loginError').textContent = ''; }
+  const subtitle = document.querySelector('.title-row .subtitle');
+  if (subtitle) subtitle.textContent = 'Pantau Checklist Runner.';
+  renderSessionArea();
+}
+function enterApp(session) {
+  state.session = session;
+  saveSession(session);
+  state.page = 1;
+  state.queryRevision += 1;
+  state.runnerTab = 'area';
+  state.letter = '';
+  state.assignArea = '';
+  state.assignTasks = null;
+  state.assignNotice = '';
+  state.assignDeadline = '';
+  state.assignBusy = false;
+  state.checkedByMe = false;
+  syncCheckedByButton();
+  if (session.role === 'runner') {
+    state.checkerName = session.name;
+    state.stagingFilter = '';
+    state.search = '';
+    $('#search').value = '';
+    state.checklistFilter = 'open';
+    document.querySelectorAll('[data-checklist-filter]').forEach((el) => el.classList.toggle('active', el.dataset.checklistFilter === 'open'));
+    $('#checkerField').classList.add('hidden');
+  } else {
+    state.stagingFilter = getSavedStagingFilter();
+    $('#checkerField').classList.remove('hidden');
+  }
+  $('#loginScreen').classList.add('hidden');
+  $('#appScreen').classList.remove('hidden');
+  renderSessionArea();
+  loadData({ manual: true });
+}
+function handleAuthLost(message) {
+  clearSavedSession();
+  state.session = null;
+  state.data = null;
+  state.petugas = [];
+  state.history = [];
+  state.assignTasks = null;
+  state.assignNotice = '';
+  state.assignArea = '';
+  state.runnerTab = 'area';
+  state.checkedByMe = false;
+  state.checkerName = undefined;
+  state.stagingFilter = getSavedStagingFilter();
+  $('#checkerField').classList.remove('hidden');
+  setConnection('error', 'Perlu login');
+  showLoginScreen(message || 'Sesi berakhir. Silakan masuk lagi.');
+}
+function logout() {
+  clearSavedSession();
+  state.session = null;
+  state.data = null;
+  state.petugas = [];
+  state.history = [];
+  state.assignTasks = null;
+  state.assignNotice = '';
+  state.assignArea = '';
+  state.runnerTab = 'area';
+  state.checkedByMe = false;
+  state.checkerName = undefined;
+  try { state.checkerName = localStorage.getItem(CHECKER_NAME_KEY) || ''; } catch (error) { state.checkerName = ''; }
+  state.stagingFilter = getSavedStagingFilter();
+  $('#checkerField').classList.remove('hidden');
+  $('#search').value = '';
+  showLoginScreen('');
+  window.scrollTo(0, 0);
+}
+$('#tabRunner').addEventListener('click', () => showLoginTab('runner'));
+$('#tabPic').addEventListener('click', () => showLoginTab('pic'));
+async function submitRunnerLogin(event) {
+  event.preventDefault();
+  const opsId = $('#opsId').value.trim().toUpperCase();
+  const name = $('#runnerName').value.trim();
+  if (!opsId || !name) { loginError('Isi OPS ID dan nama terlebih dahulu.'); return; }
+  const button = $('#runnerForm button[type="submit"]');
+  button.disabled = true;
+  try {
+    if (!state.connected) await bootstrap();
+    const response = await postForm('loginRunner', { opsId: opsId, name: name }, 45000);
+    const data = response.data || {};
+    if (!data.token || !data.user) throw new Error('Login runner gagal. Coba lagi.');
+    $('#picPassword').value = '';
+    enterApp({ token: data.token, role: 'runner', opsId: data.user.opsId || opsId, name: data.user.name || name, area: data.user.area || '' });
+  } catch (error) {
+    loginError(error.message || 'Login runner gagal.');
+  } finally {
+    button.disabled = false;
+  }
+}
+async function submitPicLogin(event) {
+  event.preventDefault();
+  const password = $('#picPassword').value;
+  if (!password) { loginError('Isi password PIC terlebih dahulu.'); return; }
+  const button = $('#picForm button[type="submit"]');
+  button.disabled = true;
+  try {
+    if (!state.connected) await bootstrap();
+    const response = await postForm('loginPic', { password: password }, 45000);
+    const data = response.data || {};
+    if (!data.token) throw new Error('Login PIC gagal. Coba lagi.');
+    $('#picPassword').value = '';
+    enterApp({ token: data.token, role: 'pic', opsId: '', name: (data.user && data.user.name) || 'PIC Shift', area: '' });
+  } catch (error) {
+    loginError(error.message || 'Login PIC gagal.');
+  } finally {
+    button.disabled = false;
+  }
+}
+$('#runnerForm').addEventListener('submit', submitRunnerLogin);
+$('#picForm').addEventListener('submit', submitPicLogin);
+
 if (configuredBackend()) {
   $('#openBackend').href = APP_CONFIG.backendUrl;
   $('#openBackend').classList.remove('hidden');
   setConnection('', 'Menghubungkan…');
   startAutoRefresh();
-  bootstrap().then(loadData).catch((error) => {
+  bootstrap().then(() => {
+    const saved = readSavedSession();
+    if (!saved) { showLoginScreen(''); return undefined; }
+    state.session = saved;
+    if (saved.role === 'runner') {
+      state.checkerName = saved.name;
+      state.stagingFilter = '';
+      $('#checkerField').classList.toggle('hidden', saved.role === 'runner');
+    } else {
+      state.stagingFilter = getSavedStagingFilter();
+      $('#checkerField').classList.remove('hidden');
+    }
+    $('#loginScreen').classList.add('hidden');
+    $('#appScreen').classList.remove('hidden');
+    renderSessionArea();
+    return loadData();
+  }).catch((error) => {
     setConnection('error', 'Perlu login');
-    showNotice(error.message + ' Buka login backend dan muat ulang halaman.', 'error');
-    $('#emptyState').classList.remove('hidden');
-    $('#emptyTitle').textContent = 'Backend belum terhubung';
-    $('#emptyCopy').textContent = 'Pastikan URL deployment benar dan Anda sudah login ke akun Google.';
-    setLoading(false);
+    showLoginScreen(error.message + ' Jika diminta login, buka "Buka login backend" lalu muat ulang halaman.');
   });
 } else {
   setConnection('error', 'Backend belum disetel');
-  loadData();
+  showLoginScreen('URL backend belum diisi pada konfigurasi frontend.');
 }
 </script>
 </body>

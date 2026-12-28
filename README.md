@@ -10,7 +10,30 @@ Aplikasi pantau checklist runner: Google Sheets sebagai database, Apps Script se
 
 ## Tab spreadsheet
 
-Tab yang dipakai aplikasi: `CacheOrders`, `ManualOrders`, `Checklist`, `ImportLog`.
+Tab yang dipakai aplikasi: `CacheOrders`, `ManualOrders`, `Checklist`, `ImportLog`, `Petugas`, `Penugasan`, `RiwayatTugas`.
+
+- `Petugas`: daftar runner. Kolom: `OPS ID`, `Nama`, `Staging Area`, `Operator` (pisahkan beberapa operator dengan koma). Runner login dengan OPS ID + Nama yang cocok dengan tab ini; area staging diambil dari sini.
+- `Penugasan`: tugas dari PIC per task. Kolom: `Cache Order Task`, `OPS ID`, `Ditugaskan Ke`, `Batas Waktu`, `Ditugaskan Oleh`, `Ditugaskan Pada (WIB)`.
+- `RiwayatTugas`: catatan setiap pembagian tugas (waktu, PIC, staging, runner, jumlah, mode, batas waktu, daftar task).
+
+Tab `Petugas`, `Penugasan`, dan `RiwayatTugas` dibuat otomatis oleh `setupBackend()` (header saja). Isi `Petugas` sebelum runner login.
+
+## Peran dan login
+
+- **Runner**: masuk dengan OPS ID + Nama yang cocok dengan tab `Petugas`. Hanya melihat task di area stagingnya (nama staging sama dengan atau berawalan area runner) ditambah tugas dari PIC untuk dirinya. Nama pengecek otomatis memakai nama runner. Tab `Tugas Saya` mengumpulkan tugas dari PIC, urut dari batas waktu terdekat. Runner tidak bisa mengunggah CSV atau membagikan tugas.
+- **PIC**: masuk dengan password. Password disimpan di Script Properties Apps Script dengan nama `PIC_PASSWORD` (bukan di halaman). Jika belum ada, `setupBackend()` membuat password acak dan mengembalikannya di kolom `picPasswordCreated`; password bisa diganti lewat fungsi editor `setPicPassword('password-baru')`. PIC melihat semua area, mengunggah CSV, dan membagikan tugas.
+- Sesi login disimpan di `sessionStorage` browser dan berlaku 6 jam. Jika backend menolak sesi, halaman kembali ke layar login.
+- Semua aksi backend (baca data, centang, impor CSV, bagi tugas) wajib memakai sesi yang sah. Hanya PIC yang boleh mengimpor CSV dan membagikan tugas.
+
+## Tugas PIC
+
+Panel `Tugas PIC` (khusus PIC) ada di atas daftar task:
+
+- Filter huruf (A, B, C, … atau `Semua`) menampilkan staging yang berawalan huruf itu lalu yang mengandung huruf itu. Tiap staging menampilkan jumlah task terbuka, nama runner yang sudah ditugaskan, dan petugas area tersebut dari tab `Petugas`.
+- Tombol `Bagi tugas` membuka daftar task terbuka di staging itu (maksimum 500 task pertama). PIC bisa memilih runner, mengisi `Batas waktu` (opsional, format JJ:MM), lalu memakai `Bagikan semua`, `Bagi rata` (dibagi ke runner area ini mulai dari beban Binded terbuka paling ringan), `Bagi per operator` (tiap operator dikirim ke runner yang biasa menanganinya), atau `Beri tugas yang dicentang` untuk sebagian task.
+- Tugas yang sudah dibagikan muncul di kolom `Ditugaskan ke` dan `Batas waktu` pada daftar task. Runner melihatnya sebagai badge `dari PIC`, juga di tab `Tugas Saya`.
+- Panel `Riwayat pembagian tugas` (khusus PIC) menampilkan 30 catatan terbaru, terbaru di atas.
+- Task yang sudah selesai (sudah dicentang) tidak bisa dibagikan. Pembagian ulang task yang sama akan memperbarui baris `Penugasan` yang ada.
 
 Tab lama dari alur sebelumnya (`RunnerSlots`, `RunnerAssignments`, `RunnerChecklist`, `RunnerSessions`, `RunnerSettings`, `RunnerHistory`, `RunnerShiftSnapshot`) sudah diganti nama menjadi `Arsip_*` dan disembunyikan. Tab ini tidak dibaca oleh aplikasi.
 
@@ -32,6 +55,7 @@ Tab lama dari alur sebelumnya (`RunnerSlots`, `RunnerAssignments`, `RunnerCheckl
 ## Deploy
 
 1. Buka project Apps Script, ganti isi `Code.gs` dengan file di repo ini, dan samakan `appsscript.json` (Project Settings → Show "appsscript.json" manifest file).
-2. Simpan, lalu Deploy → Manage deployments → Edit → New version. URL `/exec` tetap sama.
-3. `index.html` di branch `main` langsung menjadi halaman GitHub Pages setelah di-commit.
-4. Buka ulang halaman dengan hard refresh.
+2. Jalankan `setupBackend()` sekali dari editor. Fungsi ini membuat tab `Petugas`, `Penugasan`, `RiwayatTugas` dan, jika belum ada, password PIC acak (nilainya ada di hasil `picPasswordCreated`). Catat password itu, lalu isi tab `Petugas`.
+3. Simpan, lalu Deploy → Manage deployments → Edit → New version. URL `/exec` tetap sama. Akses Web App tetap `Anyone`.
+4. `index.html` di branch `main` langsung menjadi halaman GitHub Pages setelah di-commit.
+5. Buka ulang halaman dengan hard refresh, lalu login sebagai Runner atau PIC.

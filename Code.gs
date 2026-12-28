@@ -16,6 +16,11 @@ const APP_CONFIG = Object.freeze({
   manualOrderSheet: 'ManualOrders',
   checklistSheet: 'Checklist',
   importLogSheet: 'ImportLog',
+  petugasSheet: 'Petugas',
+  assignmentSheet: 'Penugasan',
+  historySheet: 'RiwayatTugas',
+  sessionTtlSeconds: 21600,
+  historyLimit: 30,
   pageSizeDefault: 50,
   pageSizeMax: 100,
   maxCsvChars: 2 * 1024 * 1024,
@@ -50,6 +55,31 @@ const IMPORT_LOG_HEADERS = Object.freeze([
   'Rows Imported',
   'H-1 Filter Applied',
   'H-1 Date'
+]);
+const PETUGAS_HEADERS = Object.freeze([
+  'OPS ID',
+  'Nama',
+  'Staging Area',
+  'Operator'
+]);
+const ASSIGNMENT_HEADERS = Object.freeze([
+  'Cache Order Task',
+  'OPS ID',
+  'Ditugaskan Ke',
+  'Batas Waktu',
+  'Ditugaskan Oleh',
+  'Ditugaskan Pada (WIB)'
+]);
+const HISTORY_HEADERS = Object.freeze([
+  'Waktu (WIB)',
+  'Oleh',
+  'Staging Area',
+  'Runner',
+  'Jumlah Task',
+  'Mode',
+  'Batas Waktu',
+  'Task IDs',
+  'OPS ID'
 ]);
 const CATEGORY_NAMES = Object.freeze(['Reguler', 'Paket Tipis', 'Bulky', 'Liquid', 'MESIN', 'KACA', "AL QUR'AN"]);
 
@@ -95,18 +125,30 @@ function doPost(e) {
     const payload = parseRequestPayload_(params.payload);
     const action = String(params.action || '');
 
-    if (action === 'getDashboard') {
-      response = { ok: true, data: getDashboardData_(payload) };
-    } else if (action === 'setChecklist') {
-      response = { ok: true, data: setChecklist_(payload) };
-    } else if (action === 'importCsv') {
-      response = { ok: true, data: importCsv_(payload) };
+    if (action === 'loginRunner') {
+      response = { ok: true, data: loginRunner_(payload) };
+    } else if (action === 'loginPic') {
+      response = { ok: true, data: loginPic_(payload) };
     } else {
-      throw new Error('Permintaan aplikasi tidak dikenal.');
+      const session = requireSession_(String(params.sessionToken || payload.sessionToken || ''));
+      if (action === 'getDashboard') {
+        response = { ok: true, data: getDashboardData_(payload, session) };
+      } else if (action === 'setChecklist') {
+        response = { ok: true, data: setChecklist_(payload, session) };
+      } else if (action === 'importCsv') {
+        response = { ok: true, data: importCsv_(payload, session) };
+      } else if (action === 'getStagingTasks') {
+        response = { ok: true, data: getStagingTasks_(payload, session) };
+      } else if (action === 'assignTasks') {
+        response = { ok: true, data: assignTasks_(payload, session) };
+      } else {
+        throw new Error('Permintaan aplikasi tidak dikenal.');
+      }
     }
   } catch (error) {
     if (!nextToken) nextToken = issueCsrfToken_();
     response = { ok: false, error: publicErrorMessage_(error) };
+    if (error && error.authCode) response.code = error.authCode;
   }
 
   response.csrfToken = nextToken;
@@ -120,18 +162,34 @@ function setupBackend() {
   try {
     const sheets = ensureSchema_();
     invalidateDashboardCache_();
+    const props = PropertiesService.getScriptProperties();
+    let generatedPassword = '';
+    if (!props.getProperty('PIC_PASSWORD')) {
+      generatedPassword = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+      props.setProperty('PIC_PASSWORD', generatedPassword);
+    }
     return {
       ok: true,
       spreadsheet: SpreadsheetApp.openById(APP_CONFIG.spreadsheetId).getName(),
-      tabs: [sheets.orders.getName(), sheets.manualOrders.getName(), sheets.checklist.getName(), sheets.importLog.getName()]
+      tabs: [sheets.orders.getName(), sheets.manualOrders.getName(), sheets.checklist.getName(), sheets.importLog.getName(), sheets.petugas.getName(), sheets.assignments.getName(), sheets.history.getName()],
+      picPasswordCreated: generatedPassword || undefined,
+      note: generatedPassword ? 'Password PIC baru dibuat. Catat nilainya di picPasswordCreated.' : 'Password PIC sudah ada di Script Properties (PIC_PASSWORD).'
     };
   } finally {
     lock.releaseLock();
   }
 }
 
+/** Run from the Apps Script editor to set or replace the PIC password. */
+function setPicPassword(newPassword) {
+  const password = String(newPassword || '').trim();
+  if (password.length < 4) throw new Error('Password PIC minimal 4 karakter.');
+  PropertiesService.getScriptProperties().setProperty('PIC_PASSWORD', password);
+  return { ok: true, message: 'Password PIC diperbarui. Sesi PIC lama tetap berlaku sampai kedaluwarsa.' };
+}
+
 /** Read, filter, sort and paginate the current cache-order dataset. */
-function getDashboardData_(request) {
+function getDashboardData_(request, session) {
   // LockService disingkirkan dari fungsi read-only ini agar tidak terjadi antrean lock antar request pengguna.
   const cache = CacheService.getScriptCache();
   let cachedRaw = cache.get(APP_CONFIG.cacheKey);
@@ -144,6 +202,8 @@ function getDashboardData_(request) {
       baseData = null;
     }
   }
+  // Old cache entries do not have assignments, roster, or history yet.
+  if (baseData && (!baseData.assignments || !baseData.petugas || !baseData.history)) baseData = null;
 
   if (!baseData) {
     const sheets = ensureSchema_();
@@ -160,7 +220,10 @@ function getDashboardData_(request) {
       csvOrders: mergedOrders.csvOrders,
       manualOrders: mergedOrders.manualOrders,
       lastImport: lastImport,
-      checklistMap: checklistMap
+      checklistMap: checklistMap,
+      assignments: readAssignments_(sheets.assignments),
+      petugas: readPetugas_(sheets.petugas),
+      history: readHistory_(sheets.history)
     };
 
     // Cache data selama 10 menit jika ukuran memori mencukupi (<100KB limit CacheService)
@@ -180,13 +243,32 @@ function getDashboardData_(request) {
   const visibleCsvOrders = h1Applied
     ? baseData.csvOrders.filter(function (order) { return order.completeDate === lastImport.h1Date; })
     : baseData.csvOrders.slice();
-  const baseOrders = visibleCsvOrders.concat(baseData.manualOrders);
+  const allOrdersInScope = visibleCsvOrders.concat(baseData.manualOrders);
   const checklistMap = baseData.checklistMap;
+  const assignments = baseData.assignments || Object.create(null);
+  const opts = request && typeof request === 'object' ? request : {};
+  const isRunner = Boolean(session && session.role === 'runner');
+  const runnerArea = isRunner ? String(session.area || '').trim().toUpperCase() : '';
+  const runnerOpsId = isRunner ? String(session.opsId || '').trim().toUpperCase() : '';
+  const isAssignedToRunner = function (order) {
+    if (!runnerOpsId) return false;
+    const assigned = assignments[order.id];
+    return Boolean(assigned && String(assigned.opsId || '').trim().toUpperCase() === runnerOpsId);
+  };
+  const isInRunnerArea = function (order) {
+    const staging = String(order.staging || '').trim().toUpperCase();
+    return Boolean(runnerArea && staging && (staging === runnerArea || staging.indexOf(runnerArea) === 0));
+  };
+  const mineOnly = isRunner && Boolean(opts.assignedToMe);
+  const baseOrders = isRunner
+    ? allOrdersInScope.filter(function (order) { return mineOnly ? isAssignedToRunner(order) : (isInRunnerArea(order) || isAssignedToRunner(order)); })
+    : allOrdersInScope;
   const checklistCounts = countChecklistStatuses_(baseOrders, checklistMap);
 
   const categoryCounts = { 'Reguler': 0, 'Paket Tipis': 0, 'Bulky': 0, 'Liquid': 0, 'MESIN': 0, 'KACA': 0, "AL QUR'AN": 0 };
   const statusSet = Object.create(null);
   const stagingByKey = Object.create(null);
+  const runnerLoad = Object.create(null);
   let completeTimeRows = 0;
 
   baseOrders.forEach(function (order) {
@@ -199,7 +281,7 @@ function getDashboardData_(request) {
     if (stagingName) {
       const stagingKey = stagingName.toLowerCase();
       if (!stagingByKey[stagingKey]) {
-        stagingByKey[stagingKey] = { name: stagingName, count: 0, done: 0, open: 0, openBinded: 0, checkers: Object.create(null) };
+        stagingByKey[stagingKey] = { name: stagingName, count: 0, done: 0, open: 0, openBinded: 0, checkers: Object.create(null), assigned: Object.create(null) };
       }
       const bucket = stagingByKey[stagingKey];
       bucket.count++;
@@ -211,6 +293,12 @@ function getDashboardData_(request) {
       } else {
         bucket.open++;
         bucket.openBinded += numberValue_(order.binded);
+        const assigned = assignments[order.id];
+        if (assigned && assigned.name) {
+          bucket.assigned[assigned.name] = true;
+          const loadKey = String(assigned.opsId || '').trim().toUpperCase();
+          if (loadKey) runnerLoad[loadKey] = (runnerLoad[loadKey] || 0) + numberValue_(order.binded);
+        }
       }
     }
   });
@@ -225,12 +313,12 @@ function getDashboardData_(request) {
         openBinded: bucket.openBinded,
         checkers: Object.keys(bucket.checkers)
           .map(function (name) { return { name: name, count: bucket.checkers[name] }; })
-          .sort(function (a, b) { return (b.count - a.count) || a.name.localeCompare(b.name, 'id'); })
+          .sort(function (a, b) { return (b.count - a.count) || a.name.localeCompare(b.name, 'id'); }),
+        assignedTo: Object.keys(bucket.assigned).sort(function (a, b) { return a.localeCompare(b, 'id'); })
       };
     })
     .sort(function (a, b) { return a.name.localeCompare(b.name, 'id'); });
 
-  const opts = request && typeof request === 'object' ? request : {};
   const search = String(opts.search || '').trim().toLowerCase().slice(0, 120);
   const selectedCategory = CATEGORY_NAMES.indexOf(String(opts.category || '')) >= 0
     ? String(opts.category) : 'all';
@@ -274,10 +362,24 @@ function getDashboardData_(request) {
     return true;
   });
 
-  // Stable descending Binded Order Quantity, with input order as tie-breaker.
-  filtered.sort(function (a, b) {
-    return (b.binded - a.binded) || (a.sourceIndex - b.sourceIndex);
-  });
+  if (mineOnly) {
+    // Tugas Saya: nearest deadline first (tasks without a deadline go last).
+    filtered.sort(function (a, b) {
+      const aa = assignments[a.id] || {};
+      const bb = assignments[b.id] || {};
+      const da = aa.deadline || '99:99';
+      const db = bb.deadline || '99:99';
+      if (da !== db) return da < db ? -1 : 1;
+      const ta = Date.parse(aa.at || '') || 0;
+      const tb = Date.parse(bb.at || '') || 0;
+      return (ta - tb) || (a.sourceIndex - b.sourceIndex);
+    });
+  } else {
+    // Stable descending Binded Order Quantity, with input order as tie-breaker.
+    filtered.sort(function (a, b) {
+      return (b.binded - a.binded) || (a.sourceIndex - b.sourceIndex);
+    });
+  }
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   page = Math.min(page, pageCount);
@@ -299,12 +401,19 @@ function getDashboardData_(request) {
       checklistChecked: Boolean(checklist && checklist.checked),
       checklistBy: checklist ? checklist.checkedBy : '',
       checklistAt: checklist ? checklist.updatedAt : '',
+      assignedTo: assignments[order.id] ? assignments[order.id].name : '',
+      assignedOpsId: assignments[order.id] ? assignments[order.id].opsId : '',
+      deadline: assignments[order.id] ? assignments[order.id].deadline : '',
       sourceIndex: order.sourceIndex
     };
   });
 
-  return {
+  const runnerAssignedOpen = isRunner
+    ? allOrdersInScope.filter(function (order) { return isAssignedToRunner(order) && !isOrderChecked_(checklistMap, order.id); }).length
+    : 0;
+  const response = {
     items: items,
+    session: session ? { role: session.role, opsId: session.opsId || '', name: session.name || '', area: session.area || '' } : null,
     stats: {
       csvRows: baseData.importedOrdersCount,
       manualRows: baseData.manualOrdersCount,
@@ -312,6 +421,7 @@ function getDashboardData_(request) {
       completeTimeRows: completeTimeRows,
       visibleRows: baseOrders.length,
       filteredRows: filtered.length,
+      runnerAssignedOpen: runnerAssignedOpen,
       categories: categoryCounts
     },
     filter: {
@@ -334,6 +444,19 @@ function getDashboardData_(request) {
     pageSize: pageSize,
     pageCount: pageCount
   };
+  if (session && session.role === 'pic') {
+    response.petugas = (baseData.petugas || []).map(function (person) {
+      return {
+        opsId: person.opsId,
+        name: person.name,
+        area: person.area,
+        operators: person.operators,
+        load: runnerLoad[String(person.opsId || '').trim().toUpperCase()] || 0
+      };
+    });
+    response.history = baseData.history || [];
+  }
+  return response;
 }
 
 /** Invalidate cached dashboard data when mutations occur. */
@@ -409,7 +532,7 @@ function checklistFilterMatches_(filter, isChecked) {
 }
 
 /** Persist a checkbox separately from imported CSV rows, keyed by task ID. */
-function setChecklist_(payload) {
+function setChecklist_(payload, session) {
   const taskId = String(payload && payload.taskId || '').trim();
   const checked = payload && payload.checked;
   if (!taskId) throw new Error('Cache Order Task wajib diisi.');
@@ -422,8 +545,18 @@ function setChecklist_(payload) {
     const exists = sheetHasTaskId_(sheets.orders, taskId) || sheetHasTaskId_(sheets.manualOrders, taskId);
     if (!exists) throw new Error('Task tidak ditemukan di CacheOrders maupun ManualOrders. Muat ulang daftar task.');
 
+    if (session && session.role === 'runner') {
+      const order = findOrder_(sheets, taskId);
+      const runnerArea = String(session.area || '').trim().toUpperCase();
+      const staging = String(order && order.staging || '').trim().toUpperCase();
+      const inArea = Boolean(runnerArea && staging && (staging === runnerArea || staging.indexOf(runnerArea) === 0));
+      const assigned = readAssignments_(sheets.assignments)[taskId];
+      const assignedToRunner = Boolean(assigned && String(assigned.opsId || '').trim().toUpperCase() === String(session.opsId || '').trim().toUpperCase());
+      if (!inArea && !assignedToRunner) throw new Error('Task ini di luar area Anda dan bukan tugas dari PIC untuk Anda.');
+    }
+
     const checklistSheet = sheets.checklist;
-    const checker = resolveCheckerName_(payload.checkerName);
+    const checker = session && session.role === 'runner' ? session.name : resolveCheckerName_(payload.checkerName);
     const safeChecker = /^[=+\-@]/.test(checker) ? "'" + checker : checker;
     const lastRow = checklistSheet.getLastRow();
     ensureSheetDimensions_(checklistSheet, Math.max(2, lastRow + 1), CHECKLIST_HEADERS.length);
@@ -471,7 +604,8 @@ function resolveCheckerName_(suppliedName) {
 }
 
 /** Validate and replace imported orders; the Checklist tab is never cleared. */
-function importCsv_(payload) {
+function importCsv_(payload, session) {
+  if (!session || session.role !== 'pic') throw new Error('Hanya PIC yang dapat mengunggah CSV.');
   const filename = String(payload && payload.filename || 'cache-orders.csv')
     .replace(/[\\/:*?"<>|\u0000-\u001F]/g, '_').slice(0, 120);
   let csvText = payload && typeof payload.content === 'string' ? payload.content : '';
@@ -736,7 +870,10 @@ function ensureSchema_() {
     orders: ensureSheetWithHeaders_(spreadsheet, APP_CONFIG.orderSheet, ORDER_HEADERS),
     manualOrders: ensureSheetWithHeaders_(spreadsheet, APP_CONFIG.manualOrderSheet, ORDER_HEADERS),
     checklist: ensureChecklistSheet_(spreadsheet),
-    importLog: ensureSheetWithHeaders_(spreadsheet, APP_CONFIG.importLogSheet, IMPORT_LOG_HEADERS)
+    importLog: ensureSheetWithHeaders_(spreadsheet, APP_CONFIG.importLogSheet, IMPORT_LOG_HEADERS),
+    petugas: ensureSheetWithHeaders_(spreadsheet, APP_CONFIG.petugasSheet, PETUGAS_HEADERS),
+    assignments: ensureSheetWithHeaders_(spreadsheet, APP_CONFIG.assignmentSheet, ASSIGNMENT_HEADERS),
+    history: ensureSheetWithHeaders_(spreadsheet, APP_CONFIG.historySheet, HISTORY_HEADERS)
   };
 }
 
@@ -959,6 +1096,277 @@ function parseRequestPayload_(value) {
     return parsed && typeof parsed === 'object' ? parsed : {};
   } catch (error) {
     throw new Error('Data permintaan tidak dapat dibaca.');
+  }
+}
+
+/** ---------- Peran, sesi, roster, dan pembagian tugas ---------- */
+function authError_(message) {
+  const error = new Error(message);
+  error.authCode = 'AUTH';
+  return error;
+}
+
+function normalizePersonName_(value) {
+  return String(value || '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+}
+
+function createSession_(data) {
+  const token = (Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '')).slice(0, 48);
+  CacheService.getScriptCache().put('sess:' + token, JSON.stringify(data), APP_CONFIG.sessionTtlSeconds);
+  return token;
+}
+
+function requireSession_(token) {
+  const clean = String(token || '').trim();
+  if (!clean || !/^[A-Za-z0-9]{20,80}$/.test(clean)) throw authError_('Sesi berakhir. Silakan masuk lagi.');
+  let raw = '';
+  try { raw = CacheService.getScriptCache().get('sess:' + clean) || ''; } catch (error) { raw = ''; }
+  let session = null;
+  try { session = raw ? JSON.parse(raw) : null; } catch (error) { session = null; }
+  if (!session || !session.role) throw authError_('Sesi berakhir. Silakan masuk lagi.');
+  return session;
+}
+
+function loginRunner_(payload) {
+  const opsId = String(payload && payload.opsId || '').trim().toUpperCase().slice(0, 40);
+  const name = normalizePersonName_(payload && payload.name);
+  if (!opsId || !name) throw new Error('Isi OPS ID dan nama terlebih dahulu.');
+  const sheets = ensureSchema_();
+  const petugas = readPetugas_(sheets.petugas);
+  const person = petugas.find(function (p) {
+    return String(p.opsId || '').trim().toUpperCase() === opsId && String(p.name || '').trim().toLowerCase() === name.toLowerCase();
+  });
+  if (!person) throw new Error('OPS ID dan nama tidak cocok dengan tab Petugas. Periksa ejaan atau hubungi PIC.');
+  if (!person.area) throw new Error('Staging Area runner belum diisi di tab Petugas. Hubungi PIC.');
+  const session = { role: 'runner', opsId: person.opsId, name: person.name, area: person.area, operators: person.operators };
+  return {
+    token: createSession_(session),
+    user: { role: 'runner', opsId: person.opsId, name: person.name, area: person.area, operators: person.operators }
+  };
+}
+
+function loginPic_(payload) {
+  const supplied = String(payload && payload.password || '').slice(0, 200);
+  if (!supplied) throw new Error('Isi password PIC terlebih dahulu.');
+  const stored = String(PropertiesService.getScriptProperties().getProperty('PIC_PASSWORD') || '');
+  if (!stored) throw new Error('Password PIC belum diatur. Jalankan setupBackend() atau setPicPassword() di Apps Script.');
+  if (supplied !== stored) throw new Error('Password PIC salah.');
+  const session = { role: 'pic', opsId: '', name: 'PIC Shift', area: '' };
+  return { token: createSession_(session), user: { role: 'pic', opsId: '', name: session.name, area: '' } };
+}
+
+function splitOperators_(value) {
+  return String(value || '').split(/[,;/]+/).map(function (part) { return part.trim(); }).filter(Boolean);
+}
+
+function readPetugas_(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  const rows = sheet.getRange(2, 1, lastRow - 1, PETUGAS_HEADERS.length).getValues();
+  const people = [];
+  rows.forEach(function (row) {
+    const opsId = String(row[0] || '').trim();
+    const name = String(row[1] || '').trim();
+    if (!opsId || !name) return;
+    people.push({ opsId: opsId, name: name, area: String(row[2] || '').trim().toUpperCase(), operators: splitOperators_(row[3]) });
+  });
+  return people;
+}
+
+function readAssignmentsWithRows_(sheet) {
+  const map = Object.create(null);
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return map;
+  const rows = sheet.getRange(2, 1, lastRow - 1, ASSIGNMENT_HEADERS.length).getValues();
+  rows.forEach(function (row, index) {
+    const id = String(row[0] || '').trim();
+    if (!id) return;
+    map[id] = {
+      row: index + 2,
+      opsId: String(row[1] || '').trim(),
+      name: String(row[2] || '').trim(),
+      deadline: String(row[3] || '').trim(),
+      by: String(row[4] || '').trim(),
+      at: dateTimeText_(row[5])
+    };
+  });
+  return map;
+}
+
+function readAssignments_(sheet) {
+  const withRows = readAssignmentsWithRows_(sheet);
+  const map = Object.create(null);
+  Object.keys(withRows).forEach(function (id) {
+    map[id] = { opsId: withRows[id].opsId, name: withRows[id].name, deadline: withRows[id].deadline, by: withRows[id].by, at: withRows[id].at };
+  });
+  return map;
+}
+
+function readHistory_(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  const startRow = Math.max(2, lastRow - APP_CONFIG.historyLimit + 1);
+  const count = lastRow - startRow + 1;
+  const rows = sheet.getRange(startRow, 1, count, HISTORY_HEADERS.length).getValues();
+  const output = [];
+  rows.forEach(function (row) {
+    const time = dateTimeText_(row[0]);
+    const runner = String(row[3] || '').trim();
+    if (!time && !runner) return;
+    const ids = String(row[7] || '').split(',').map(function (id) { return id.trim(); }).filter(Boolean);
+    output.push({
+      time: time,
+      by: String(row[1] || '').trim(),
+      area: String(row[2] || '').trim(),
+      runner: runner,
+      count: numberValue_(row[4]) || ids.length,
+      mode: String(row[5] || '').trim(),
+      deadline: String(row[6] || '').trim(),
+      opsId: String(row[8] || '').trim(),
+      ids: ids
+    });
+  });
+  return output.reverse();
+}
+
+function findOrder_(sheets, taskId) {
+  const sources = [sheets.orders, sheets.manualOrders];
+  for (let s = 0; s < sources.length; s++) {
+    const sheet = sources[s];
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) continue;
+    const values = sheet.getRange(2, 1, lastRow - 1, ORDER_HEADERS.length).getValues();
+    for (let i = 0; i < values.length; i++) {
+      if (String(values[i][0] || '').trim() === taskId) {
+        return {
+          id: taskId,
+          binded: numberValue_(values[i][2]),
+          staging: String(values[i][4] || '').trim(),
+          operator: String(values[i][5] || '').trim()
+        };
+      }
+    }
+  }
+  return null;
+}
+
+function normalizeDeadline_(value) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) throw new Error('Format batas waktu tidak valid. Gunakan JJ:MM.');
+  return text;
+}
+
+/** Open tasks for one staging area, used by the PIC Tugas PIC panel. */
+function getStagingTasks_(payload, session) {
+  if (!session || session.role !== 'pic') throw authError_('Hanya PIC yang dapat membagikan tugas.');
+  const staging = String(payload && payload.stagingArea || '').trim().slice(0, 120);
+  if (!staging) throw new Error('Pilih staging area terlebih dahulu.');
+  const sheets = ensureSchema_();
+  const merged = mergeManualOrders_(readOrders_(sheets.orders), readOrders_(sheets.manualOrders));
+  const checklist = readChecklistMap_(sheets.checklist);
+  const assignments = readAssignments_(sheets.assignments);
+  const key = staging.toLowerCase();
+  const tasks = merged.allOrders.filter(function (order) {
+    return String(order.staging || '').trim().toLowerCase() === key && !isOrderChecked_(checklist, order.id);
+  }).map(function (order) {
+    const assigned = assignments[order.id];
+    return {
+      id: order.id,
+      binded: order.binded,
+      operator: order.operator,
+      assignedTo: assigned ? assigned.name : '',
+      opsId: assigned ? assigned.opsId : '',
+      deadline: assigned ? assigned.deadline : ''
+    };
+  }).sort(function (a, b) { return a.id.localeCompare(b.id, 'id'); });
+  return { stagingArea: staging, tasks: tasks.slice(0, 500), truncated: tasks.length > 500 };
+}
+
+/** PIC assigns one or more groups of open tasks to runners. */
+function assignTasks_(payload, session) {
+  if (!session || session.role !== 'pic') throw authError_('Hanya PIC yang dapat membagikan tugas.');
+  const staging = String(payload && payload.stagingArea || '').trim().slice(0, 120);
+  if (!staging) throw new Error('Pilih staging area terlebih dahulu.');
+  const mode = String(payload && payload.mode || 'Pilih sebagian').replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, 60) || 'Pilih sebagian';
+  const deadline = normalizeDeadline_(payload && payload.deadline);
+  const groups = Array.isArray(payload && payload.groups) ? payload.groups : [];
+  if (!groups.length) throw new Error('Tidak ada tugas yang dipilih.');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheets = ensureSchema_();
+    const petugas = readPetugas_(sheets.petugas);
+    if (!petugas.length) throw new Error('Tab Petugas masih kosong. Isi OPS ID, Nama, Staging Area, dan Operator terlebih dahulu.');
+    const merged = mergeManualOrders_(readOrders_(sheets.orders), readOrders_(sheets.manualOrders));
+    const byId = Object.create(null);
+    merged.allOrders.forEach(function (order) { byId[order.id] = order; });
+    const checklist = readChecklistMap_(sheets.checklist);
+    const stagingKey = staging.toLowerCase();
+    const cleanGroups = [];
+    const seenIds = Object.create(null);
+
+    groups.forEach(function (group) {
+      const runnerName = normalizePersonName_(group && group.runnerName);
+      const runnerOpsId = String(group && group.runnerOpsId || '').trim().toUpperCase();
+      const person = petugas.find(function (p) {
+        return runnerOpsId ? String(p.opsId || '').trim().toUpperCase() === runnerOpsId : String(p.name || '').trim().toLowerCase() === runnerName.toLowerCase();
+      });
+      if (!person) throw new Error('Runner tidak ditemukan di tab Petugas: ' + (runnerName || runnerOpsId || '-'));
+      const ids = [];
+      (Array.isArray(group && group.ids) ? group.ids : []).forEach(function (rawId) {
+        const id = String(rawId || '').trim();
+        if (!id || seenIds[id]) return;
+        const order = byId[id];
+        if (!order) throw new Error('Task tidak ditemukan: ' + id);
+        if (String(order.staging || '').trim().toLowerCase() !== stagingKey) throw new Error('Task ' + id + ' tidak ada di staging ' + staging + '.');
+        if (isOrderChecked_(checklist, id)) throw new Error('Task ' + id + ' sudah selesai dan tidak bisa dibagikan.');
+        seenIds[id] = true;
+        ids.push(id);
+      });
+      if (ids.length) cleanGroups.push({ name: person.name, opsId: person.opsId, ids: ids });
+    });
+    if (!cleanGroups.length) throw new Error('Centang minimal satu task.');
+
+    const assignmentSheet = sheets.assignments;
+    const existing = readAssignmentsWithRows_(assignmentSheet);
+    const now = formatNowWib_(new Date());
+    const appended = [];
+    cleanGroups.forEach(function (group) {
+      group.ids.forEach(function (id) {
+        const row = [id, group.opsId, group.name, deadline, session.name, now];
+        if (existing[id] && existing[id].row) {
+          assignmentSheet.getRange(existing[id].row, 1, 1, ASSIGNMENT_HEADERS.length).setNumberFormat('@').setValues([row]);
+        } else {
+          appended.push(row);
+        }
+      });
+    });
+    if (appended.length) {
+      const start = assignmentSheet.getLastRow() + 1;
+      ensureSheetDimensions_(assignmentSheet, start + appended.length - 1, ASSIGNMENT_HEADERS.length);
+      assignmentSheet.getRange(start, 1, appended.length, ASSIGNMENT_HEADERS.length).setNumberFormat('@').setValues(appended);
+    }
+
+    const historySheet = sheets.history;
+    const historyRows = cleanGroups.map(function (group) {
+      return [now, session.name, staging, group.name, group.ids.length, mode, deadline, group.ids.join(', '), group.opsId];
+    });
+    const historyStart = historySheet.getLastRow() + 1;
+    ensureSheetDimensions_(historySheet, historyStart + historyRows.length - 1, HISTORY_HEADERS.length);
+    historySheet.getRange(historyStart, 1, historyRows.length, HISTORY_HEADERS.length).setNumberFormat('@').setValues(historyRows);
+
+    invalidateDashboardCache_();
+    return {
+      stagingArea: staging,
+      deadline: deadline,
+      mode: mode,
+      assigned: cleanGroups.reduce(function (sum, group) { return sum + group.ids.length; }, 0),
+      groups: cleanGroups.map(function (group) { return { runner: group.name, opsId: group.opsId, count: group.ids.length }; })
+    };
+  } finally {
+    lock.releaseLock();
   }
 }
 
