@@ -63,7 +63,39 @@
     .assign-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.assign-controls select{height:36px;border:1px solid #dfe7e2;border-radius:9px;padding:0 9px;font:inherit;font-size:12px;background:#fff}.assign-controls .secondary{height:36px}.assign-controls label{display:inline-flex;align-items:center;gap:6px}.assign-controls input[type="time"]{height:36px;border:1px solid #dfe7e2;border-radius:9px;padding:0 8px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
     .assign-notice{margin-top:8px;font-size:12px;color:#087a48;font-weight:700}
     .pick-tags{display:flex;flex-wrap:wrap;gap:4px}.pick-tags .pick-badge{margin-left:0}
-    #assignPanel,#historyPanel{margin-bottom:16px}
+    #assignPanel,#historyPanel{margin-bottom:0}
+    /* Hero tabs: bagian utama jadi tab horizontal */
+    .hero-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+    .hero-tab{flex:0 0 auto;scroll-snap-align:start;border:1px solid var(--line);background:#fff;color:#4c6156;border-radius:11px;padding:9px 14px;font:700 12px inherit;cursor:pointer;white-space:nowrap}
+    .hero-tab:hover{border-color:#9ac9aa;background:#f6fbf8}
+    .hero-tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 9px #0a9d5d26}
+    .hero-tab:focus-visible{outline:2px solid #57b985;outline-offset:2px}
+    .hero-panel{display:none}.hero-panel.active{display:block}
+    /* Beban area bisa dilipat */
+    .area-load{margin-bottom:16px}.area-load-head{align-items:center;justify-content:space-between;margin-bottom:0}.area-load.collapsed .area-load-grid{display:none}.area-load.collapsed{padding-bottom:14px}
+    .area-load-heading{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}.area-load-heading h2{margin:0;font-size:14px;font-weight:770}.area-load-heading span{font-size:11px;color:var(--muted)}
+    .area-load-toggle{height:32px;padding:0 11px;font-size:11px;white-space:nowrap}
+    /* Tugas PIC: cari + halaman staging */
+    .pick-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
+    .pick-search{height:34px;display:flex;align-items:center;gap:7px;border:1px solid #dfe7e2;border-radius:9px;padding:0 10px;flex:1 1 190px;max-width:280px;color:#8a968e}.pick-search input{border:0;outline:0;min-width:0;width:100%;font:inherit;font-size:12px;color:var(--ink);background:transparent}
+    .pick-pager{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+    .pick-pager button{border:1px solid #e2e9e4;background:#fff;color:#52675c;border-radius:8px;padding:6px 9px;font:700 12px inherit;cursor:pointer}.pick-pager button:disabled{opacity:.45;cursor:default}
+    /* Input runner di menu PIC */
+    .runner-manage{border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-bottom:12px;background:#fcfdfc}
+    .runner-manage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.runner-manage-head strong{font-size:12px;font-weight:770;color:#2f4a3b}.runner-manage-head .pick-meta{display:block;margin-top:2px}
+    .runner-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:9px;padding:9px;border:1px solid #d6e1f3;background:#f7faff;border-radius:9px}
+    .runner-form label{display:grid;gap:4px;flex:1 1 150px;font-size:11px;color:#68776e;font-weight:650}
+    .runner-form input{height:34px;border:1px solid #dfe7e2;border-radius:8px;padding:0 9px;font:inherit;font-size:12px;color:var(--ink);background:#fff;min-width:0;width:100%}
+    .runner-form-actions{display:flex;gap:7px;align-items:center}
+    .runner-list{display:grid;gap:6px;margin-top:9px;max-height:210px;overflow:auto}
+    .runner-row{padding:7px 10px}.runner-row-actions{display:flex;gap:6px}.runner-row-actions .secondary{height:30px;padding:0 9px;font-size:11px}
+    .runner-empty{font-size:11px;color:var(--muted)}
+    .assign-notice.error{color:#b42318}
+    @media(max-width:760px){
+      .hero-tabs{gap:6px;padding-bottom:8px}.hero-tab{padding:8px 12px;font-size:11px}
+      .pick-pager{margin-left:0}.pick-search{max-width:none;flex-basis:100%}
+      .area-load-head{align-items:center}.runner-list{max-height:180px}
+    }
     @media(max-width:760px){
       .session-area{gap:6px}.role-user{display:none}.role-pill{font-size:11px;padding:6px 9px}.logout-btn{padding:6px 9px;font-size:11px}
       .login-wrap{padding:18px 12px}.login-card{padding:19px}
@@ -106,31 +138,57 @@
     <button class="primary" id="uploadBtn" type="button"><span class="file-label">＋ Unggah CSV</span></button>
     <input id="csvFile" type="file" accept=".csv,text/csv" class="hidden">
   </div>
+  <nav class="hero-tabs" id="heroTabs" role="tablist" aria-label="Bagian utama"></nav>
+  <div class="hero-panels" id="heroPanels">
+  <section class="hero-panel" data-hero="summary">
   <section class="stats" id="statsGrid" aria-label="Ringkasan data">
     <div class="stat"><div class="stat-label"><i class="dot" style="background:#54b880"></i>Complete Time terisi</div><div class="stat-value" id="statComplete">—</div><div class="stat-sub">task pada data aktif yang memiliki waktu selesai</div></div>
     <div class="stat"><div class="stat-label"><i class="dot" style="background:#79b6d6"></i>Task sesuai filter</div><div class="stat-value" id="statVisible">—</div><div class="stat-sub" id="statVisibleSub">dari total task aktif</div></div>
     <div class="stat stat-progress hidden" id="statProgress"><div class="stat-label"><i class="dot" style="background:#f0b429"></i><span id="progressLabel">Progres area</span></div><div class="stat-value" id="progressValue">—</div><div class="progress-bar"><span id="progressBar" style="width:0%"></span></div><div class="stat-sub" id="progressSub"></div></div>
   </section>
-  <section class="card area-load hidden" id="areaLoadPanel" aria-label="Beban per staging area">
-    <div class="area-load-head"><h2>Beban per staging area</h2><span>Task terbuka per area. Klik area untuk fokus.</span></div>
+  <section class="card area-load hidden collapsed" id="areaLoadPanel" aria-label="Beban per staging area">
+    <div class="area-load-head">
+      <div class="area-load-heading"><h2>Beban per staging area</h2><span id="areaLoadSummary">Task terbuka per area. Klik area untuk fokus.</span></div>
+      <button type="button" class="secondary area-load-toggle" id="areaLoadToggle" aria-expanded="false" aria-controls="areaLoadGrid">Tampilkan</button>
+    </div>
     <div class="area-load-grid" id="areaLoadGrid"></div>
   </section>
+  </section>
+  <section class="hero-panel" data-hero="assign">
   <section class="card hidden" id="assignPanel" aria-label="Tugas PIC">
     <div class="card-head">
-      <div class="card-heading"><h2 class="card-title">Tugas PIC · pilih staging lalu beri tugas ke runner</h2><div class="card-sub">Pilih huruf untuk melihat staging yang mendekati, lalu bagikan semua task atau pilih sebagian.</div></div>
+      <div class="card-heading"><h2 class="card-title">Tugas PIC · pilih staging lalu beri tugas ke runner</h2><div class="card-sub">Pilih huruf atau cari staging, lalu bagikan semua task atau pilih sebagian. Daftar staging 5 per halaman.</div></div>
     </div>
     <div class="assign-body">
+      <div class="runner-manage" aria-label="Input runner">
+        <div class="runner-manage-head">
+          <div><strong>Input runner (tab Petugas)</strong><span class="pick-meta" id="runnerCount"></span></div>
+          <button type="button" class="secondary" id="runnerFormToggle">＋ Tambah runner</button>
+        </div>
+        <div id="runnerNotice" class="assign-notice hidden"></div>
+        <form id="runnerManageForm" class="runner-form hidden" autocomplete="off">
+          <label>OPS ID<input id="runnerOpsId" type="text" maxlength="40" placeholder="Contoh: OPS-1024"></label>
+          <label>Nama<input id="runnerNameInput" type="text" maxlength="60" placeholder="Nama runner"></label>
+          <label>Staging Area<input id="runnerAreaInput" type="text" maxlength="40" placeholder="Contoh: A1"></label>
+          <label>PIC<input id="runnerPicInput" type="text" maxlength="200" placeholder="Pisahkan dengan koma"></label>
+          <div class="runner-form-actions">
+            <button type="submit" class="assign-btn" id="runnerSaveBtn">Tambah runner</button>
+            <button type="button" class="secondary" id="runnerCancelBtn">Batal</button>
+          </div>
+        </form>
+        <div class="runner-list" id="runnerList"></div>
+      </div>
+      <div class="pick-toolbar">
+        <label class="pick-search"><span aria-hidden="true">⌕</span><input id="pickSearch" type="search" placeholder="Cari staging area…" aria-label="Cari staging area"></label>
+        <div class="pick-pager" id="pickPager"></div>
+      </div>
       <div class="letter-bar" id="letterBar"></div>
       <div class="pick-list" id="pickList"></div>
       <div class="assign-box hidden" id="assignBox"></div>
     </div>
   </section>
-  <section class="card hidden" id="historyPanel" aria-label="Riwayat pembagian tugas">
-    <div class="card-head">
-      <div class="card-heading"><h2 class="card-title">Riwayat pembagian tugas</h2><div class="card-sub">Catatan tugas yang dibagikan PIC, terbaru di atas.</div></div>
-    </div>
-    <div class="assign-body" id="historyList"></div>
   </section>
+  <section class="hero-panel" data-hero="list">
   <section class="card">
     <div class="card-head">
       <div class="card-heading">
@@ -209,6 +267,16 @@
     <div id="loading" class="loading">Menghubungkan ke backend…</div>
     <div class="table-foot"><div class="foot-note"><span class="foot-icon">●</span><span>Checklist tersimpan di spreadsheet terpisah dari data CSV; penggantian CSV tidak mereset centang. Nama/email pengecek dicatat di kolom Diperiksa Oleh.</span></div><div class="pager"><button type="button" id="prevPage" aria-label="Halaman sebelumnya">‹</button><span class="pager-jump">Halaman <input id="pageInput" type="number" min="1" step="1" inputmode="numeric" aria-label="Nomor halaman" value="1"> / <span id="pageCount">0</span></span><button type="button" id="nextPage" aria-label="Halaman berikutnya">›</button></div></div>
   </section>
+  </section>
+  <section class="hero-panel" data-hero="history">
+  <section class="card hidden" id="historyPanel" aria-label="Riwayat pembagian tugas">
+    <div class="card-head">
+      <div class="card-heading"><h2 class="card-title">Riwayat pembagian tugas</h2><div class="card-sub">Catatan tugas yang dibagikan PIC, terbaru di atas.</div></div>
+    </div>
+    <div class="assign-body" id="historyList"></div>
+  </section>
+  </section>
+  </div>
   <div class="preview-note">Data dimuat langsung dari spreadsheet internal melalui Apps Script; file CSV tidak disimpan di repositori GitHub.</div>
 </main>
 </div>
@@ -285,7 +353,16 @@ const state = {
   assignTasks: null,
   assignNotice: '',
   assignDeadline: '',
-  assignBusy: false
+  assignBusy: false,
+  assignSearch: '',
+  assignPickPage: 1,
+  heroTab: '',
+  areaLoadOpen: false,
+  runnerFormOpen: false,
+  runnerEditId: '',
+  runnerNotice: '',
+  runnerNoticeIsError: false,
+  runnerBusy: false
 };
 const $ = (selector) => document.querySelector(selector);
 const frame = $('#backendFrame');
@@ -295,6 +372,9 @@ const STAGING_USAGE_KEY = 'cacheOrderStagingUsage';
 const NEW_ALERT_KEY = 'cacheOrderNewTaskAlert';
 const NEW_ALERT_MIN_BINDED = 30;
 const SESSION_KEY = 'cacheOrderSession';
+const AREA_LOAD_KEY = 'cacheOrderAreaLoadOpen';
+const HERO_KEY_PREFIX = 'cacheOrderHeroTab:';
+state.areaLoadOpen = (() => { try { return localStorage.getItem(AREA_LOAD_KEY) === '1'; } catch (error) { return false; } })();
 function readSavedSession() {
   try {
     const parsed = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
@@ -1325,10 +1405,32 @@ function renderStagingBar(options, selected) {
   $('#newAlertToggle').addEventListener('click', toggleNewAlert);
   bar.classList.remove('hidden');
 }
+function updateAreaLoadToggle_(options) {
+  const panel = $('#areaLoadPanel');
+  const button = $('#areaLoadToggle');
+  if (!panel || !button) return;
+  panel.classList.toggle('collapsed', !state.areaLoadOpen);
+  button.setAttribute('aria-expanded', state.areaLoadOpen ? 'true' : 'false');
+  button.textContent = state.areaLoadOpen ? 'Sembunyikan' : 'Tampilkan';
+  const summary = $('#areaLoadSummary');
+  if (summary && Array.isArray(options)) {
+    const openTasks = options.reduce((sum, opt) => sum + Number((opt && opt.open) || 0), 0);
+    const openBinded = options.reduce((sum, opt) => sum + Number((opt && opt.openBinded) || 0), 0);
+    summary.textContent = options.length
+      ? formatNumber(options.length) + ' area · ' + formatNumber(openTasks) + ' task terbuka · Binded terbuka ' + formatNumber(openBinded) + '. Klik area untuk fokus.'
+      : 'Belum ada area.';
+  }
+}
+function setAreaLoadOpen(open) {
+  state.areaLoadOpen = Boolean(open);
+  try { localStorage.setItem(AREA_LOAD_KEY, state.areaLoadOpen ? '1' : '0'); } catch (error) {}
+  const options = Array.isArray(state.data && state.data.stagingOptions) ? state.data.stagingOptions : [];
+  updateAreaLoadToggle_(options);
+}
 function renderAreaLoad(options, selected) {
   const panel = $('#areaLoadPanel');
   const metaReady = Array.isArray(options) && options.length > 0 && options.every((opt) => opt && typeof opt.open === 'number' && typeof opt.done === 'number');
-  if (!metaReady) { panel.classList.add('hidden'); $('#areaLoadGrid').innerHTML = ''; return; }
+  if (!metaReady) { panel.classList.add('hidden'); $('#areaLoadGrid').innerHTML = ''; updateAreaLoadToggle_(Array.isArray(options) ? options : []); return; }
   const sorted = options.slice().sort((a, b) => ((b.open || 0) - (a.open || 0)) || String(a.name).localeCompare(String(b.name), 'id'));
   const maxOpen = Math.max(1, ...sorted.map((opt) => opt.open || 0));
   $('#areaLoadGrid').innerHTML = sorted.map((opt) => {
@@ -1342,6 +1444,7 @@ function renderAreaLoad(options, selected) {
     const value = button.dataset.areaRow || '';
     setStagingFilterValue(state.stagingFilter === value ? '' : value);
   }));
+  updateAreaLoadToggle_(sorted);
   panel.classList.remove('hidden');
 }
 function renderStagingProgress(options, selected) {
@@ -1359,6 +1462,69 @@ function renderStagingProgress(options, selected) {
   $('#progressBar').style.width = pct + '%';
   $('#progressSub').textContent = formatNumber(opt.open || 0) + ' task terbuka · Binded terbuka ' + formatNumber(opt.openBinded || 0);
 }
+/* ---------- Hero tab: bagian utama tampil satu per satu ---------- */
+const HERO_TABS = Object.freeze({
+  pic: [
+    { key: 'assign', label: 'Tugas PIC', panel: 'assign' },
+    { key: 'list', label: 'Daftar task', panel: 'list' },
+    { key: 'summary', label: 'Ringkasan area', panel: 'summary' },
+    { key: 'history', label: 'Riwayat tugas', panel: 'history' }
+  ],
+  runner: [
+    { key: 'area', label: 'Area saya', panel: 'list', runnerTab: 'area' },
+    { key: 'mine', label: 'Tugas Saya', panel: 'list', runnerTab: 'mine' },
+    { key: 'summary', label: 'Ringkasan area', panel: 'summary' }
+  ]
+});
+function heroTabsForRole_(role) { return HERO_TABS[role] || []; }
+function savedHeroTab_(role) {
+  const tabs = heroTabsForRole_(role);
+  let saved = '';
+  try { saved = localStorage.getItem(HERO_KEY_PREFIX + role) || ''; } catch (error) {}
+  return tabs.some((tab) => tab.key === saved) ? saved : (tabs[0] ? tabs[0].key : '');
+}
+function saveHeroTab_(role, key) { try { localStorage.setItem(HERO_KEY_PREFIX + role, key); } catch (error) {} }
+function renderHeroTabs_() {
+  const nav = $('#heroTabs');
+  if (!nav) return;
+  const session = state.session;
+  const tabs = session ? heroTabsForRole_(session.role) : [];
+  if (!tabs.length) {
+    nav.innerHTML = '';
+    nav.classList.add('hidden');
+    document.querySelectorAll('.hero-panel').forEach((panel) => panel.classList.remove('active'));
+    return;
+  }
+  if (!tabs.some((tab) => tab.key === state.heroTab)) state.heroTab = savedHeroTab_(session.role);
+  nav.classList.remove('hidden');
+  nav.innerHTML = tabs.map((tab) =>
+    '<button type="button" class="hero-tab' + (state.heroTab === tab.key ? ' active' : '') + '" role="tab" aria-selected="' + (state.heroTab === tab.key ? 'true' : 'false') + '" data-hero-tab="' + escapeHtml(tab.key) + '">' + escapeHtml(tab.label) + '</button>').join('');
+  nav.querySelectorAll('[data-hero-tab]').forEach((button) => button.addEventListener('click', () => setHeroTab_(button.dataset.heroTab)));
+  const current = tabs.find((tab) => tab.key === state.heroTab) || tabs[0];
+  document.querySelectorAll('.hero-panel').forEach((panel) => panel.classList.toggle('active', panel.dataset.hero === current.panel));
+}
+function setHeroTab_(key) {
+  const session = state.session;
+  if (!session) return;
+  const target = heroTabsForRole_(session.role).find((tab) => tab.key === key);
+  if (!target) return;
+  state.heroTab = key;
+  saveHeroTab_(session.role, key);
+  renderHeroTabs_();
+  if (target.runnerTab && state.runnerTab !== target.runnerTab) {
+    state.runnerTab = target.runnerTab;
+    state.page = 1;
+    state.queryRevision += 1;
+    loadData();
+  }
+}
+function initHeroForRole_(role) {
+  state.heroTab = savedHeroTab_(role);
+  const def = heroTabsForRole_(role).find((tab) => tab.key === state.heroTab);
+  if (role === 'runner' && def && def.runnerTab) state.runnerTab = def.runnerTab;
+  renderHeroTabs_();
+}
+
 /* ---------- Peran runner: tab Area / Tugas Saya ---------- */
 function areaMatches_(staging, area) {
   const s = String(staging || '').trim().toUpperCase();
@@ -1374,18 +1540,13 @@ function renderRunnerBar(options) {
     '<button type="button" class="staging-chip' + (state.runnerTab === 'mine' ? '' : ' active') + '" data-rtab="area">Area ' + escapeHtml(session.area || '—') + ' · ' + formatNumber(areaOpen) + ' terbuka</button>' +
     '<button type="button" class="staging-chip' + (state.runnerTab === 'mine' ? ' active' : '') + '" data-rtab="mine">Tugas Saya · ' + formatNumber(assignedOpen) + '</button>' +
     '<span class="staging-tools"><button type="button" class="staging-toggle' + (state.newAlert ? ' is-on' : '') + '" id="newAlertToggle" aria-pressed="' + (state.newAlert ? 'true' : 'false') + '">Alert task baru: ' + (state.newAlert ? 'Aktif' : 'Nonaktif') + '</button></span>';
-  bar.querySelectorAll('[data-rtab]').forEach((button) => button.addEventListener('click', () => {
-    if (state.runnerTab === button.dataset.rtab) return;
-    state.runnerTab = button.dataset.rtab;
-    state.page = 1;
-    state.queryRevision += 1;
-    loadData();
-  }));
+  bar.querySelectorAll('[data-rtab]').forEach((button) => button.addEventListener('click', () => setHeroTab_(button.dataset.rtab)));
   $('#newAlertToggle').addEventListener('click', toggleNewAlert);
   bar.classList.remove('hidden');
 }
 
 /* ---------- Tugas PIC: filter abjad, bagi tugas, riwayat ---------- */
+const ASSIGN_PICK_PAGE_SIZE = 5;
 function assignAreas_() {
   const options = Array.isArray(state.data && state.data.stagingOptions) ? state.data.stagingOptions : [];
   return options.filter((opt) => opt && opt.name).map((opt) => ({
@@ -1394,18 +1555,140 @@ function assignAreas_() {
     assignedTo: Array.isArray(opt.assignedTo) ? opt.assignedTo : []
   }));
 }
-function matchingAssignAreas_(letter) {
+function matchingAssignAreas_(letter, query) {
   const L = String(letter || '').toUpperCase();
+  const Q = String(query || '').trim().toLowerCase();
   const list = assignAreas_();
-  if (!L) return list;
-  const prefix = list.filter((area) => area.name.toUpperCase().indexOf(L) === 0);
-  const contains = list.filter((area) => area.name.toUpperCase().indexOf(L) !== 0 && area.name.toUpperCase().indexOf(L) >= 0);
-  return prefix.concat(contains);
+  let result = list;
+  if (L) {
+    const prefix = list.filter((area) => area.name.toUpperCase().indexOf(L) === 0);
+    const contains = list.filter((area) => area.name.toUpperCase().indexOf(L) !== 0 && area.name.toUpperCase().indexOf(L) >= 0);
+    result = prefix.concat(contains);
+  }
+  if (Q) result = result.filter((area) => area.name.toLowerCase().indexOf(Q) >= 0);
+  return result;
 }
 function runnerCandidates_(area) {
   const roster = state.petugas || [];
   const inArea = roster.filter((person) => areaMatches_(area, person.area));
   return inArea.length ? inArea : roster;
+}
+/* ---------- Input runner dari menu PIC ---------- */
+function setRunnerNotice_(message, isError) {
+  state.runnerNotice = message || '';
+  state.runnerNoticeIsError = Boolean(isError);
+  const box = $('#runnerNotice');
+  if (!box) return;
+  box.textContent = state.runnerNotice;
+  box.classList.toggle('error', state.runnerNoticeIsError);
+  box.classList.toggle('hidden', !state.runnerNotice);
+}
+function applyRunnerFormVisibility_() {
+  const form = $('#runnerManageForm');
+  const toggle = $('#runnerFormToggle');
+  if (!form || !toggle) return;
+  form.classList.toggle('hidden', !state.runnerFormOpen);
+  toggle.textContent = state.runnerFormOpen ? 'Tutup form' : '＋ Tambah runner';
+  const save = $('#runnerSaveBtn');
+  if (save) save.textContent = state.runnerEditId ? 'Simpan perubahan' : 'Tambah runner';
+}
+function closeRunnerForm_() {
+  state.runnerFormOpen = false;
+  state.runnerEditId = '';
+  ['runnerOpsId', 'runnerNameInput', 'runnerAreaInput', 'runnerPicInput'].forEach((id) => {
+    const input = $('#' + id);
+    if (input) input.value = '';
+  });
+  applyRunnerFormVisibility_();
+}
+function openRunnerForm_(person) {
+  state.runnerFormOpen = true;
+  state.runnerEditId = person ? person.opsId : '';
+  $('#runnerOpsId').value = person ? person.opsId : '';
+  $('#runnerNameInput').value = person ? person.name : '';
+  $('#runnerAreaInput').value = person ? person.area : '';
+  $('#runnerPicInput').value = person && Array.isArray(person.operators) ? person.operators.join(', ') : '';
+  setRunnerNotice_('', false);
+  applyRunnerFormVisibility_();
+  renderRunnerManager_();
+  const input = $('#' + (person ? 'runnerNameInput' : 'runnerOpsId'));
+  if (input) input.focus();
+}
+function renderRunnerManager_() {
+  const list = $('#runnerList');
+  if (!list) return;
+  const roster = (state.petugas || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'id'));
+  const count = $('#runnerCount');
+  if (count) count.textContent = roster.length ? formatNumber(roster.length) + ' runner terdaftar' : 'Belum ada runner';
+  setRunnerNotice_(state.runnerNotice, state.runnerNoticeIsError);
+  list.innerHTML = roster.length ? roster.map((person) =>
+    '<div class="pick-row runner-row"><div><span class="pick-name">' + escapeHtml(person.name) + '</span>' +
+    '<span class="pick-badge">' + escapeHtml(person.opsId) + '</span>' +
+    '<span class="pick-badge">Area ' + escapeHtml(person.area || '—') + '</span>' +
+    '<div class="pick-meta">PIC: ' + (person.operators && person.operators.length ? escapeHtml(person.operators.join(', ')) : '—') + ' · beban ' + formatNumber(person.load || 0) + ' binded</div></div>' +
+    '<div class="runner-row-actions"><button type="button" class="secondary" data-runner-edit="' + escapeHtml(person.opsId) + '">Ubah</button>' +
+    '<button type="button" class="secondary" data-runner-delete="' + escapeHtml(person.opsId) + '">Hapus</button></div></div>').join('')
+    : '<div class="runner-empty">Belum ada runner. Tambah runner agar bisa login dan menerima tugas.</div>';
+  list.querySelectorAll('[data-runner-edit]').forEach((button) => button.addEventListener('click', () => {
+    const person = roster.find((item) => item.opsId === button.dataset.runnerEdit);
+    if (person) openRunnerForm_(person);
+  }));
+  list.querySelectorAll('[data-runner-delete]').forEach((button) => button.addEventListener('click', () => deleteRunner_(button.dataset.runnerDelete)));
+  applyRunnerFormVisibility_();
+}
+async function saveRunner_(event) {
+  event.preventDefault();
+  if (state.runnerBusy) return;
+  const payload = {
+    opsId: $('#runnerOpsId').value.trim(),
+    name: $('#runnerNameInput').value.trim(),
+    area: $('#runnerAreaInput').value.trim(),
+    pic: $('#runnerPicInput').value.trim(),
+    originalOpsId: state.runnerEditId || ''
+  };
+  if (!payload.opsId || !payload.name || !payload.area) {
+    setRunnerNotice_('Isi OPS ID, Nama, dan Staging Area runner.', true);
+    return;
+  }
+  state.runnerBusy = true;
+  const button = $('#runnerSaveBtn');
+  if (button) button.disabled = true;
+  try {
+    await postForm('savePetugas', payload, 45000);
+    state.runnerNotice = 'Runner ' + payload.name + ' (' + payload.opsId + ') tersimpan.';
+    closeRunnerForm_();
+    setRunnerNotice_(state.runnerNotice, false);
+    toast('Runner tersimpan.');
+    await loadData({ manual: true, keepNotice: true });
+  } catch (error) {
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    setRunnerNotice_(error.message || 'Runner gagal disimpan.', true);
+  } finally {
+    state.runnerBusy = false;
+    if (button) button.disabled = false;
+    renderRunnerManager_();
+  }
+}
+async function deleteRunner_(opsId) {
+  if (state.runnerBusy) return;
+  const person = (state.petugas || []).find((item) => item.opsId === opsId);
+  const label = person ? person.name + ' (' + opsId + ')' : opsId;
+  if (typeof window.confirm === 'function' && !window.confirm('Hapus runner ' + label + ' dari tab Petugas?')) return;
+  state.runnerBusy = true;
+  try {
+    await postForm('deletePetugas', { opsId: opsId }, 45000);
+    if (state.runnerEditId === opsId) closeRunnerForm_();
+    state.runnerNotice = 'Runner ' + label + ' dihapus.';
+    setRunnerNotice_(state.runnerNotice, false);
+    toast('Runner dihapus.');
+    await loadData({ manual: true, keepNotice: true });
+  } catch (error) {
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    setRunnerNotice_(error.message || 'Runner gagal dihapus.', true);
+  } finally {
+    state.runnerBusy = false;
+    renderRunnerManager_();
+  }
 }
 function renderAssignPanel() {
   const panel = $('#assignPanel');
@@ -1416,32 +1699,58 @@ function renderAssignPanel() {
     return;
   }
   panel.classList.remove('hidden');
+  renderRunnerManager_();
   const all = assignAreas_();
   if (state.assignArea && !all.some((area) => area.name === state.assignArea)) {
     state.assignArea = '';
     state.assignTasks = null;
   }
   const letters = [...new Set(all.map((area) => area.name[0].toUpperCase()).filter(Boolean))].sort();
-  const matched = matchingAssignAreas_(state.letter);
+  const matched = matchingAssignAreas_(state.letter, state.assignSearch);
+  const totalPages = Math.max(1, Math.ceil(matched.length / ASSIGN_PICK_PAGE_SIZE));
+  state.assignPickPage = Math.min(Math.max(1, Number(state.assignPickPage) || 1), totalPages);
+  const pageStart = (state.assignPickPage - 1) * ASSIGN_PICK_PAGE_SIZE;
+  const pageItems = matched.slice(pageStart, pageStart + ASSIGN_PICK_PAGE_SIZE);
+  const searchInput = $('#pickSearch');
+  if (searchInput && searchInput.value !== state.assignSearch) searchInput.value = state.assignSearch;
   $('#letterBar').innerHTML = '<button type="button" class="letter-btn' + (state.letter ? '' : ' active') + '" data-letter="">Semua</button>' +
     letters.map((letter) => '<button type="button" class="letter-btn' + (state.letter === letter ? ' active' : '') + '" data-letter="' + escapeHtml(letter) + '">' + escapeHtml(letter) + '</button>').join('') +
-    '<span class="pick-meta">' + (state.letter ? 'Staging yang mendekati huruf ' + escapeHtml(state.letter) + ': ' + matched.length + ' area' : 'Pilih huruf untuk memfilter staging.') + '</span>';
+    '<span class="pick-meta">' + (state.letter ? 'Staging yang mendekati huruf ' + escapeHtml(state.letter) + ': ' + formatNumber(matched.length) + ' area' : 'Pilih huruf untuk memfilter staging.') + '</span>';
   $('#letterBar').querySelectorAll('.letter-btn').forEach((button) => button.addEventListener('click', () => {
     state.letter = button.dataset.letter;
+    state.assignPickPage = 1;
     state.assignArea = '';
     state.assignTasks = null;
     state.assignNotice = '';
     renderAssignPanel();
   }));
+  const pager = $('#pickPager');
+  if (pager) {
+    if (matched.length > ASSIGN_PICK_PAGE_SIZE) {
+      pager.innerHTML = '<button type="button" id="pickPrev"' + (state.assignPickPage <= 1 ? ' disabled' : '') + ' aria-label="Halaman staging sebelumnya">‹</button>' +
+        '<span>Hal ' + state.assignPickPage + ' / ' + totalPages + ' · ' + formatNumber(matched.length) + ' staging</span>' +
+        '<button type="button" id="pickNext"' + (state.assignPickPage >= totalPages ? ' disabled' : '') + ' aria-label="Halaman staging berikutnya">›</button>';
+    } else {
+      pager.innerHTML = matched.length ? '<span>' + formatNumber(matched.length) + ' staging</span>' : '';
+    }
+    const prevButton = pager.querySelector('#pickPrev');
+    const nextButton = pager.querySelector('#pickNext');
+    if (prevButton) prevButton.addEventListener('click', () => {
+      if (state.assignPickPage > 1) { state.assignPickPage -= 1; renderAssignPanel(); }
+    });
+    if (nextButton) nextButton.addEventListener('click', () => {
+      if (state.assignPickPage < totalPages) { state.assignPickPage += 1; renderAssignPanel(); }
+    });
+  }
 
-  $('#pickList').innerHTML = matched.length ? matched.map((area) => {
+  $('#pickList').innerHTML = pageItems.length ? pageItems.map((area) => {
     const people = runnerCandidates_(area.name).map((person) => person.name);
     return '<div class="pick-row' + (state.assignArea === area.name ? ' active' : '') + '">' +
       '<div><span class="pick-name">' + escapeHtml(area.name) + '</span><span class="pick-badge">' + formatNumber(area.open) + ' task terbuka</span>' +
       (area.assignedTo.length ? '<span class="pick-badge">Ditugaskan ke ' + escapeHtml(area.assignedTo.join(', ')) + '</span>' : '') +
       '<div class="pick-meta">Petugas area ini: ' + (people.length ? escapeHtml(people.join(', ')) : 'belum ada di tab Petugas') + '</div></div>' +
       '<button type="button" class="assign-btn" data-pick="' + escapeHtml(area.name) + '">Bagi tugas</button></div>';
-  }).join('') : '<div class="pick-meta">Tidak ada staging' + (state.letter ? ' yang mendekati huruf ' + escapeHtml(state.letter) : '') + '.</div>';
+  }).join('') : '<div class="pick-meta">Tidak ada staging' + (state.letter ? ' yang mendekati huruf ' + escapeHtml(state.letter) : '') + (state.assignSearch ? ' untuk pencarian "' + escapeHtml(state.assignSearch) + '"' : '') + '.</div>';
   $('#pickList').querySelectorAll('.assign-btn').forEach((button) => button.addEventListener('click', () => {
     if (state.assignArea === button.dataset.pick) {
       state.assignArea = '';
@@ -1476,7 +1785,7 @@ function renderAssignPanel() {
   const pending = tasks.filter((task) => !task.assignedTo).length;
   const candidates = runnerCandidates_(state.assignArea);
   if (!roster.length) {
-    box.innerHTML = '<h3>Staging ' + escapeHtml(state.assignArea) + '</h3><div class="pick-meta">Tab Petugas masih kosong. Isi OPS ID, Nama, Staging Area, dan Operator di spreadsheet, lalu muat ulang. Contoh: OPS-1024 | Rudi | A | Andi, Budi.</div>' + noticeHtml();
+    box.innerHTML = '<h3>Staging ' + escapeHtml(state.assignArea) + '</h3><div class="pick-meta">Tab Petugas masih kosong. Tambah runner lewat bagian "Input runner" di atas. Contoh: OPS-1024 | Rudi | A | Andi, Budi (PIC).</div>' + noticeHtml();
     renderHistoryPanel();
     return;
   }
@@ -1490,7 +1799,7 @@ function renderAssignPanel() {
     tasks.map((task) => '<label class="assign-task"><input type="checkbox" data-assign-task="' + escapeHtml(task.id) + '"' + (task.assignedTo ? '' : ' checked') + '><span class="id-cell">' + escapeHtml(task.id) + '</span><span>' + formatNumber(task.binded) + ' binded · ' + escapeHtml(task.operator || '—') + '</span>' + (task.assignedTo ? '<span class="pick-badge">Sudah: ' + escapeHtml(task.assignedTo) + (task.deadline ? ' · ' + escapeHtml(task.deadline) : '') + '</span>' : '') + '</label>').join('') +
     '<div class="assign-quick"><button type="button" class="staging-toggle" id="assignCheckAll">Pilih semua</button><button type="button" class="staging-toggle" id="assignCheckNone">Kosongkan</button><span class="pick-meta">' + formatNumber(pending) + ' task belum ditugaskan</span></div>' +
     '<div class="assign-controls"><label class="pick-meta">Runner <select id="assignRunner" aria-label="Pilih runner">' +
-    orderedRoster.map((person) => '<option value="' + escapeHtml(person.opsId) + '">' + escapeHtml(person.name) + ' · area ' + escapeHtml(person.area || '—') + ((person.operators && person.operators.length) ? ' · ' + escapeHtml(person.operators.join(', ')) : '') + '</option>').join('') +
+    orderedRoster.map((person) => '<option value="' + escapeHtml(person.opsId) + '">' + escapeHtml(person.name) + ' · area ' + escapeHtml(person.area || '—') + ((person.operators && person.operators.length) ? ' · PIC ' + escapeHtml(person.operators.join(', ')) : '') + '</option>').join('') +
     '</select></label><label class="pick-meta">Batas waktu <input type="time" id="assignDeadline" value="' + escapeHtml(state.assignDeadline) + '" aria-label="Batas waktu"></label></div>' +
     '<div class="assign-controls"><button type="button" class="assign-btn" id="assignAll"' + (state.assignBusy ? ' disabled' : '') + '>Bagikan semua (' + formatNumber(tasks.length) + ' task)</button>' +
     '<button type="button" class="assign-btn" id="assignBalanced"' + (state.assignBusy ? ' disabled' : '') + '>Bagi rata</button>' +
@@ -1684,6 +1993,15 @@ function onCheckedByMeToggle() {
   state.queryRevision += 1;
   loadData();
 }
+$('#areaLoadToggle').addEventListener('click', () => setAreaLoadOpen(!state.areaLoadOpen));
+$('#runnerFormToggle').addEventListener('click', () => { if (state.runnerFormOpen) closeRunnerForm_(); else openRunnerForm_(null); });
+$('#runnerCancelBtn').addEventListener('click', closeRunnerForm_);
+$('#runnerManageForm').addEventListener('submit', saveRunner_);
+$('#pickSearch').addEventListener('input', (event) => {
+  state.assignSearch = event.target.value;
+  state.assignPickPage = 1;
+  renderAssignPanel();
+});
 $('#uploadBtn').addEventListener('click', () => $('#csvFile').click());
 $('#refreshBtn').addEventListener('click', () => loadData({ manual: true }));
 $('#csvFile').addEventListener('change', (event) => importSelectedFile(event.target.files && event.target.files[0]));
@@ -1791,6 +2109,7 @@ function showLoginScreen(message) {
   const subtitle = document.querySelector('.title-row .subtitle');
   if (subtitle) subtitle.textContent = 'Pantau Checklist Runner.';
   renderSessionArea();
+  renderHeroTabs_();
 }
 function enterApp(session) {
   state.session = session;
@@ -1818,6 +2137,7 @@ function enterApp(session) {
     state.stagingFilter = getSavedStagingFilter();
     $('#checkerField').classList.remove('hidden');
   }
+  initHeroForRole_(session.role);
   $('#loginScreen').classList.add('hidden');
   $('#appScreen').classList.remove('hidden');
   renderSessionArea();
@@ -1920,6 +2240,7 @@ if (configuredBackend()) {
       state.stagingFilter = getSavedStagingFilter();
       $('#checkerField').classList.remove('hidden');
     }
+    initHeroForRole_(saved.role);
     $('#loginScreen').classList.add('hidden');
     $('#appScreen').classList.remove('hidden');
     renderSessionArea();

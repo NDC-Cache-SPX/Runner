@@ -60,7 +60,7 @@ const PETUGAS_HEADERS = Object.freeze([
   'OPS ID',
   'Nama',
   'Staging Area',
-  'Operator'
+  'PIC'
 ]);
 const ASSIGNMENT_HEADERS = Object.freeze([
   'Cache Order Task',
@@ -141,6 +141,10 @@ function doPost(e) {
         response = { ok: true, data: getStagingTasks_(payload, session) };
       } else if (action === 'assignTasks') {
         response = { ok: true, data: assignTasks_(payload, session) };
+      } else if (action === 'savePetugas') {
+        response = { ok: true, data: savePetugas_(payload, session) };
+      } else if (action === 'deletePetugas') {
+        response = { ok: true, data: deletePetugas_(payload, session) };
       } else {
         throw new Error('Permintaan aplikasi tidak dikenal.');
       }
@@ -871,7 +875,7 @@ function ensureSchema_() {
     manualOrders: ensureSheetWithHeaders_(spreadsheet, APP_CONFIG.manualOrderSheet, ORDER_HEADERS),
     checklist: ensureChecklistSheet_(spreadsheet),
     importLog: ensureSheetWithHeaders_(spreadsheet, APP_CONFIG.importLogSheet, IMPORT_LOG_HEADERS),
-    petugas: ensureSheetWithHeaders_(spreadsheet, APP_CONFIG.petugasSheet, PETUGAS_HEADERS),
+    petugas: ensurePetugasSheet_(spreadsheet),
     assignments: ensureSheetWithHeaders_(spreadsheet, APP_CONFIG.assignmentSheet, ASSIGNMENT_HEADERS),
     history: ensureSheetWithHeaders_(spreadsheet, APP_CONFIG.historySheet, HISTORY_HEADERS)
   };
@@ -902,6 +906,37 @@ function ensureChecklistSheet_(spreadsheet) {
   }
   if (sheet.getFrozenRows() < 1) sheet.setFrozenRows(1);
   return sheet;
+}
+
+/** Petugas sheet: accepts the old "Operator" header and renames it to "PIC". */
+function ensurePetugasSheet_(spreadsheet) {
+  const sheetName = APP_CONFIG.petugasSheet;
+  let sheet = spreadsheet.getSheetByName(sheetName);
+  if (!sheet) sheet = spreadsheet.insertSheet(sheetName);
+  const rowCount = sheet.getLastRow();
+  let existing = [];
+  if (rowCount >= 1) existing = sheet.getRange(1, 1, 1, PETUGAS_HEADERS.length).getValues()[0];
+  const emptyHeader = existing.length === 0 || existing.every(function (value) { return String(value || '').trim() === ''; });
+  if (emptyHeader) {
+    sheet.getRange(1, 1, 1, PETUGAS_HEADERS.length).setValues([PETUGAS_HEADERS]);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, PETUGAS_HEADERS.length).setFontWeight('bold').setBackground('#eaf7ef');
+    return sheet;
+  }
+  const normalized = existing.map(function (value) { return String(value || '').trim().toLowerCase(); });
+  const expected = PETUGAS_HEADERS.map(function (value) { return value.toLowerCase(); });
+  if (normalized.join('\u001f') === expected.join('\u001f')) {
+    if (sheet.getFrozenRows() < 1) sheet.setFrozenRows(1);
+    return sheet;
+  }
+  const legacy = expected.slice();
+  legacy[3] = 'operator';
+  if (normalized.join('\u001f') === legacy.join('\u001f')) {
+    sheet.getRange(1, 4).setValue(PETUGAS_HEADERS[3]);
+    if (sheet.getFrozenRows() < 1) sheet.setFrozenRows(1);
+    return sheet;
+  }
+  throw new Error('Header tab ' + sheetName + ' tidak sesuai. Data tidak diubah; periksa baris pertama tab tersebut.');
 }
 
 function ensureSheetWithHeaders_(spreadsheet, sheetName, headers) {
@@ -1298,7 +1333,7 @@ function assignTasks_(payload, session) {
   try {
     const sheets = ensureSchema_();
     const petugas = readPetugas_(sheets.petugas);
-    if (!petugas.length) throw new Error('Tab Petugas masih kosong. Isi OPS ID, Nama, Staging Area, dan Operator terlebih dahulu.');
+    if (!petugas.length) throw new Error('Tab Petugas masih kosong. Tambah runner lewat menu PIC atau isi tab Petugas terlebih dahulu.');
     const merged = mergeManualOrders_(readOrders_(sheets.orders), readOrders_(sheets.manualOrders));
     const byId = Object.create(null);
     merged.allOrders.forEach(function (order) { byId[order.id] = order; });
@@ -1365,6 +1400,79 @@ function assignTasks_(payload, session) {
       assigned: cleanGroups.reduce(function (sum, group) { return sum + group.ids.length; }, 0),
       groups: cleanGroups.map(function (group) { return { runner: group.name, opsId: group.opsId, count: group.ids.length }; })
     };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** PIC adds or edits one runner in the Petugas sheet. */
+function savePetugas_(payload, session) {
+  if (!session || session.role !== 'pic') throw authError_('Hanya PIC yang dapat mengubah daftar runner.');
+  const opsId = String(payload && payload.opsId || '').trim().slice(0, 40);
+  const name = normalizePersonName_(payload && payload.name);
+  const area = String(payload && payload.area || '').trim().toUpperCase().slice(0, 40);
+  const picList = splitOperators_(payload && payload.pic).map(function (part) { return part.slice(0, 60); });
+  const originalOpsId = String(payload && payload.originalOpsId || '').trim().slice(0, 40);
+  if (!opsId) throw new Error('Isi OPS ID runner.');
+  if (!name) throw new Error('Isi nama runner.');
+  if (!area) throw new Error('Isi staging area runner.');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheets = ensureSchema_();
+    const sheet = sheets.petugas;
+    const lastRow = sheet.getLastRow();
+    const rows = lastRow >= 2 ? sheet.getRange(2, 1, lastRow - 1, PETUGAS_HEADERS.length).getValues() : [];
+    const key = opsId.toUpperCase();
+    const originalKey = originalOpsId.toUpperCase();
+    let targetRow = 0;
+    let duplicate = false;
+    rows.forEach(function (row, index) {
+      const rowKey = String(row[0] || '').trim().toUpperCase();
+      if (!rowKey) return;
+      if (originalKey && rowKey === originalKey) targetRow = index + 2;
+      if (rowKey === key && rowKey !== originalKey) duplicate = true;
+    });
+    if (duplicate) throw new Error('OPS ID ' + opsId + ' sudah ada di tab Petugas.');
+    if (originalKey && !targetRow) throw new Error('Runner dengan OPS ID ' + originalOpsId + ' tidak ditemukan.');
+    const rowValues = [opsId, name, area, picList.join(', ')];
+    if (targetRow) {
+      sheet.getRange(targetRow, 1, 1, PETUGAS_HEADERS.length).setNumberFormat('@').setValues([rowValues]);
+    } else {
+      const start = Math.max(2, sheet.getLastRow() + 1);
+      ensureSheetDimensions_(sheet, start, PETUGAS_HEADERS.length);
+      sheet.getRange(start, 1, 1, PETUGAS_HEADERS.length).setNumberFormat('@').setValues([rowValues]);
+    }
+    invalidateDashboardCache_();
+    return { person: { opsId: opsId, name: name, area: area, pic: picList } };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** PIC removes one runner from the Petugas sheet. */
+function deletePetugas_(payload, session) {
+  if (!session || session.role !== 'pic') throw authError_('Hanya PIC yang dapat mengubah daftar runner.');
+  const opsId = String(payload && payload.opsId || '').trim().slice(0, 40);
+  if (!opsId) throw new Error('Pilih runner yang akan dihapus.');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheets = ensureSchema_();
+    const sheet = sheets.petugas;
+    const lastRow = sheet.getLastRow();
+    const rows = lastRow >= 2 ? sheet.getRange(2, 1, lastRow - 1, PETUGAS_HEADERS.length).getValues() : [];
+    const key = opsId.toUpperCase();
+    let targetRow = 0;
+    rows.forEach(function (row, index) {
+      if (String(row[0] || '').trim().toUpperCase() === key) targetRow = index + 2;
+    });
+    if (!targetRow) throw new Error('Runner dengan OPS ID ' + opsId + ' tidak ditemukan.');
+    sheet.deleteRow(targetRow);
+    invalidateDashboardCache_();
+    return { deleted: opsId };
   } finally {
     lock.releaseLock();
   }
