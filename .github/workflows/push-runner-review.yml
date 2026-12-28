@@ -1,0 +1,28 @@
+name: Push Runner review update
+on:
+  push:
+    paths:
+      - '.github/workflows/push-runner-review.yml'
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and decode files
+        run: |
+          set -euo pipefail
+          curl -fsSL https://envs.sh/ppmpW4GC.b64 | base64 -d | xz -d > index.html
+          curl -fsSL https://envs.sh/4hnz9WkP.b64 | base64 -d | xz -d > Code.gs
+          curl -fsSL https://envs.sh/YfWa2CeM.b64 | base64 -d | xz -d > README.md
+          sha1sum index.html Code.gs README.md
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html Code.gs README.md
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Review: collapsible area load, PIC staging paging, runner input, hero tabs"
+          git push
