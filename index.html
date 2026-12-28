@@ -80,6 +80,16 @@
     .pick-search{height:34px;display:flex;align-items:center;gap:7px;border:1px solid #dfe7e2;border-radius:9px;padding:0 10px;flex:1 1 190px;max-width:280px;color:#8a968e}.pick-search input{border:0;outline:0;min-width:0;width:100%;font:inherit;font-size:12px;color:var(--ink);background:transparent}
     .pick-pager{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
     .pick-pager button{border:1px solid #e2e9e4;background:#fff;color:#52675c;border-radius:8px;padding:6px 9px;font:700 12px inherit;cursor:pointer}.pick-pager button:disabled{opacity:.45;cursor:default}
+    /* Checklist staging per huruf */
+    .pick-list.checklist{max-height:460px;overflow:auto;padding:1px 3px 1px 1px}
+    .pick-checkbox-row{display:flex;align-items:flex-start;gap:9px;flex:1 1 220px;min-width:0;cursor:pointer}
+    .pick-checkbox-row input{accent-color:#274d8f;width:17px;height:17px;margin:2px 0 0;flex:0 0 auto}
+    .pick-checkbox-row>span{min-width:0}
+    .pick-detail-btn{height:34px;padding:0 11px;font-size:11px;white-space:nowrap}
+    .pick-bulk{margin-top:10px;border:1px solid #d6e1f3;border-radius:11px;padding:11px 12px;background:#f7faff}
+    .pick-bulk-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pick-bulk-head strong{font-size:12px;font-weight:770;color:#274d8f}
+    .pick-bulk-actions{display:flex;gap:6px;margin-left:auto}
+    .pick-bulk .assign-controls{margin-top:8px}
     /* Input runner di menu PIC */
     .runner-manage{border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-bottom:12px;background:#fcfdfc}
     .runner-manage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.runner-manage-head strong{font-size:12px;font-weight:770;color:#2f4a3b}.runner-manage-head .pick-meta{display:block;margin-top:2px}
@@ -94,6 +104,7 @@
     @media(max-width:760px){
       .hero-tabs{gap:6px;padding-bottom:8px}.hero-tab{padding:8px 12px;font-size:11px}
       .pick-pager{margin-left:0}.pick-search{max-width:none;flex-basis:100%}
+      .pick-list.checklist{max-height:60vh}.pick-bulk-actions{margin-left:0}.pick-bulk .assign-controls select{max-width:100%}
       .area-load-head{align-items:center}.runner-list{max-height:180px}
     }
     @media(max-width:760px){
@@ -157,7 +168,7 @@
   <section class="hero-panel" data-hero="assign">
   <section class="card hidden" id="assignPanel" aria-label="Tugas PIC">
     <div class="card-head">
-      <div class="card-heading"><h2 class="card-title">Tugas PIC · pilih staging lalu beri tugas ke runner</h2><div class="card-sub">Pilih huruf atau cari staging, lalu bagikan semua task atau pilih sebagian. Daftar staging 5 per halaman.</div></div>
+      <div class="card-heading"><h2 class="card-title">Tugas PIC · pilih staging lalu beri tugas ke runner</h2><div class="card-sub">Klik huruf A, B, C, dan seterusnya untuk melihat checklist semua staging huruf itu. Centang staging, pilih runner, lalu bagikan task. Tanpa huruf, daftar staging tampil 5 per halaman.</div></div>
     </div>
     <div class="assign-body">
       <div class="runner-manage" aria-label="Input runner">
@@ -184,6 +195,8 @@
       </div>
       <div class="letter-bar" id="letterBar"></div>
       <div class="pick-list" id="pickList"></div>
+      <div class="pick-bulk hidden" id="pickBulk"></div>
+      <div class="assign-notice hidden" id="pickNotice"></div>
       <div class="assign-box hidden" id="assignBox"></div>
     </div>
   </section>
@@ -356,6 +369,11 @@ const state = {
   assignBusy: false,
   assignSearch: '',
   assignPickPage: 1,
+  assignPickChecked: {},
+  pickRunnerOpsId: '',
+  pickNotice: '',
+  pickNoticeIsError: false,
+  pickBusy: false,
   heroTab: '',
   areaLoadOpen: false,
   runnerFormOpen: false,
@@ -1558,15 +1576,132 @@ function assignAreas_() {
 function matchingAssignAreas_(letter, query) {
   const L = String(letter || '').toUpperCase();
   const Q = String(query || '').trim().toLowerCase();
-  const list = assignAreas_();
-  let result = list;
-  if (L) {
-    const prefix = list.filter((area) => area.name.toUpperCase().indexOf(L) === 0);
-    const contains = list.filter((area) => area.name.toUpperCase().indexOf(L) !== 0 && area.name.toUpperCase().indexOf(L) >= 0);
-    result = prefix.concat(contains);
-  }
+  let result = assignAreas_();
+  if (L) result = result.filter((area) => area.name.toUpperCase().indexOf(L) === 0);
   if (Q) result = result.filter((area) => area.name.toLowerCase().indexOf(Q) >= 0);
   return result;
+}
+function checkedPickAreas_() {
+  const map = state.assignPickChecked || {};
+  return assignAreas_().filter((area) => map[area.name]);
+}
+function renderPickNotice_() {
+  const box = $('#pickNotice');
+  if (!box) return;
+  box.textContent = state.pickNotice || '';
+  box.classList.toggle('error', Boolean(state.pickNoticeIsError));
+  box.classList.toggle('hidden', !state.pickNotice);
+}
+function renderPickBulk_() {
+  const bar = $('#pickBulk');
+  if (!bar) return;
+  renderPickNotice_();
+  if (!state.session || state.session.role !== 'pic' || !state.letter) {
+    bar.classList.add('hidden');
+    bar.innerHTML = '';
+    return;
+  }
+  const roster = (state.petugas || []).slice();
+  const checked = checkedPickAreas_();
+  const totalOpen = checked.reduce((sum, area) => sum + Number(area.open || 0), 0);
+  const matched = matchingAssignAreas_(state.letter, state.assignSearch);
+  let orderedRoster = roster;
+  if (checked.length) {
+    const pref = runnerCandidates_(checked[0].name);
+    orderedRoster = pref.concat(roster.filter((person) => pref.indexOf(person) < 0));
+  } else {
+    orderedRoster = roster.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'id'));
+  }
+  if (!state.pickRunnerOpsId || !orderedRoster.some((person) => person.opsId === state.pickRunnerOpsId)) {
+    state.pickRunnerOpsId = orderedRoster.length ? orderedRoster[0].opsId : '';
+  }
+  bar.classList.remove('hidden');
+  const head = '<div class="pick-bulk-head"><strong>' + formatNumber(checked.length) + ' staging dicentang</strong><span class="pick-meta">dari ' + formatNumber(matched.length) + ' staging huruf ' + escapeHtml(state.letter) + ' · ' + formatNumber(totalOpen) + ' task terbuka</span>';
+  if (!roster.length) {
+    bar.innerHTML = head + '</div><div class="pick-meta">Tab Petugas masih kosong. Tambah runner lewat bagian "Input runner" di atas sebelum membagikan tugas.</div>';
+    return;
+  }
+  bar.innerHTML = head +
+    '<span class="pick-bulk-actions"><button type="button" class="staging-toggle" id="pickCheckAll">Centang semua</button><button type="button" class="staging-toggle" id="pickCheckNone">Kosongkan</button></span></div>' +
+    '<div class="assign-controls"><label class="pick-meta">Runner <select id="pickRunner" aria-label="Pilih runner">' +
+    orderedRoster.map((person) => '<option value="' + escapeHtml(person.opsId) + '"' + (person.opsId === state.pickRunnerOpsId ? ' selected' : '') + '>' + escapeHtml(person.name) + ' · area ' + escapeHtml(person.area || '—') + ' · beban ' + formatNumber(person.load || 0) + ' binded</option>').join('') +
+    '</select></label><label class="pick-meta">Batas waktu <input type="time" id="pickDeadline" value="' + escapeHtml(state.assignDeadline) + '" aria-label="Batas waktu"></label>' +
+    '<button type="button" class="assign-btn" id="pickAssignAll"' + (state.pickBusy || !checked.length ? ' disabled' : '') + '>' + (state.pickBusy ? 'Membagikan…' : 'Bagikan task staging tercentang') + '</button></div>' +
+    '<div class="pick-meta">Semua task terbuka di staging yang dicentang dibagikan ke runner terpilih. Untuk memilih sebagian task, klik "Bagi tugas" di baris staging.</div>';
+  bar.querySelector('#pickRunner').addEventListener('change', (event) => { state.pickRunnerOpsId = event.target.value; });
+  bar.querySelector('#pickDeadline').addEventListener('change', (event) => { state.assignDeadline = event.target.value; });
+  bar.querySelector('#pickCheckAll').addEventListener('click', () => {
+    const map = state.assignPickChecked || {};
+    matched.forEach((area) => { map[area.name] = true; });
+    state.assignPickChecked = map;
+    renderAssignPanel();
+  });
+  bar.querySelector('#pickCheckNone').addEventListener('click', () => {
+    state.assignPickChecked = {};
+    renderAssignPanel();
+  });
+  bar.querySelector('#pickAssignAll').addEventListener('click', assignCheckedStaging_);
+}
+async function assignCheckedStaging_() {
+  if (state.pickBusy) return;
+  const runner = (state.petugas || []).find((person) => person.opsId === state.pickRunnerOpsId);
+  const checked = checkedPickAreas_();
+  if (!checked.length) { state.pickNotice = 'Centang minimal satu staging.'; state.pickNoticeIsError = true; renderPickBulk_(); return; }
+  if (!runner) { state.pickNotice = 'Pilih runner terlebih dahulu.'; state.pickNoticeIsError = true; renderPickBulk_(); return; }
+  state.pickBusy = true;
+  state.pickNotice = '';
+  state.pickNoticeIsError = false;
+  renderAssignPanel();
+  const done = [];
+  const skipped = [];
+  let totalTasks = 0;
+  let changed = false;
+  let current = '';
+  try {
+    for (let index = 0; index < checked.length; index += 1) {
+      current = checked[index].name;
+      state.pickNotice = 'Membagikan staging ' + current + ' (' + (index + 1) + '/' + checked.length + ')…';
+      renderPickNotice_();
+      const response = await postForm('getStagingTasks', { stagingArea: current }, 45000);
+      const tasks = response.data && Array.isArray(response.data.tasks) ? response.data.tasks : [];
+      if (!tasks.length) { skipped.push(current); continue; }
+      await postForm('assignTasks', {
+        stagingArea: current,
+        deadline: state.assignDeadline || '',
+        mode: 'Checklist staging',
+        groups: [{ runnerName: runner.name, runnerOpsId: runner.opsId, ids: tasks.map((task) => task.id) }]
+      }, 60000);
+      done.push(current);
+      totalTasks += tasks.length;
+      changed = true;
+    }
+    state.pickBusy = false;
+    state.assignPickChecked = {};
+    state.assignTasks = null;
+    const parts = [];
+    if (done.length) parts.push(formatNumber(totalTasks) + ' task di ' + formatNumber(done.length) + ' staging (' + done.join(', ') + ') dibagikan ke ' + runner.name + '.');
+    else parts.push('Tidak ada task terbuka yang dibagikan ke ' + runner.name + '.');
+    if (skipped.length) parts.push('Tanpa task terbuka: ' + skipped.join(', ') + '.');
+    state.pickNotice = parts.join(' ');
+    state.pickNoticeIsError = false;
+    if (changed) {
+      toast('Tugas dibagikan ke runner.');
+      await loadData({ manual: true, keepNotice: true });
+    }
+    if (state.assignArea) await loadStagingTasks(state.assignArea);
+    else renderAssignPanel();
+  } catch (error) {
+    state.pickBusy = false;
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    state.pickNotice = 'Staging ' + current + ' gagal dibagikan' + (done.length ? ' setelah ' + formatNumber(done.length) + ' staging berhasil' : '') + ': ' + (error && error.message ? error.message : 'Coba lagi.');
+    state.pickNoticeIsError = true;
+    toast('Tugas belum tersimpan.');
+    if (changed) {
+      state.assignTasks = null;
+      await loadData({ manual: true, keepNotice: true });
+    }
+    renderAssignPanel();
+  }
 }
 function runnerCandidates_(area) {
   const roster = state.petugas || [];
@@ -1707,26 +1842,30 @@ function renderAssignPanel() {
   }
   const letters = [...new Set(all.map((area) => area.name[0].toUpperCase()).filter(Boolean))].sort();
   const matched = matchingAssignAreas_(state.letter, state.assignSearch);
-  const totalPages = Math.max(1, Math.ceil(matched.length / ASSIGN_PICK_PAGE_SIZE));
-  state.assignPickPage = Math.min(Math.max(1, Number(state.assignPickPage) || 1), totalPages);
+  const checklistMode = Boolean(state.letter);
+  const totalPages = checklistMode ? 1 : Math.max(1, Math.ceil(matched.length / ASSIGN_PICK_PAGE_SIZE));
+  state.assignPickPage = checklistMode ? 1 : Math.min(Math.max(1, Number(state.assignPickPage) || 1), totalPages);
   const pageStart = (state.assignPickPage - 1) * ASSIGN_PICK_PAGE_SIZE;
-  const pageItems = matched.slice(pageStart, pageStart + ASSIGN_PICK_PAGE_SIZE);
+  const pageItems = checklistMode ? matched : matched.slice(pageStart, pageStart + ASSIGN_PICK_PAGE_SIZE);
   const searchInput = $('#pickSearch');
   if (searchInput && searchInput.value !== state.assignSearch) searchInput.value = state.assignSearch;
   $('#letterBar').innerHTML = '<button type="button" class="letter-btn' + (state.letter ? '' : ' active') + '" data-letter="">Semua</button>' +
     letters.map((letter) => '<button type="button" class="letter-btn' + (state.letter === letter ? ' active' : '') + '" data-letter="' + escapeHtml(letter) + '">' + escapeHtml(letter) + '</button>').join('') +
-    '<span class="pick-meta">' + (state.letter ? 'Staging yang mendekati huruf ' + escapeHtml(state.letter) + ': ' + formatNumber(matched.length) + ' area' : 'Pilih huruf untuk memfilter staging.') + '</span>';
+    '<span class="pick-meta">' + (state.letter ? 'Checklist staging huruf ' + escapeHtml(state.letter) + ': ' + formatNumber(matched.length) + ' area' : 'Klik huruf untuk membuka checklist staging. Tanpa huruf, daftar 5 staging per halaman.') + '</span>';
   $('#letterBar').querySelectorAll('.letter-btn').forEach((button) => button.addEventListener('click', () => {
     state.letter = button.dataset.letter;
     state.assignPickPage = 1;
+    state.assignPickChecked = {};
     state.assignArea = '';
     state.assignTasks = null;
     state.assignNotice = '';
+    state.pickNotice = '';
+    state.pickNoticeIsError = false;
     renderAssignPanel();
   }));
   const pager = $('#pickPager');
   if (pager) {
-    if (matched.length > ASSIGN_PICK_PAGE_SIZE) {
+    if (!checklistMode && matched.length > ASSIGN_PICK_PAGE_SIZE) {
       pager.innerHTML = '<button type="button" id="pickPrev"' + (state.assignPickPage <= 1 ? ' disabled' : '') + ' aria-label="Halaman staging sebelumnya">‹</button>' +
         '<span>Hal ' + state.assignPickPage + ' / ' + totalPages + ' · ' + formatNumber(matched.length) + ' staging</span>' +
         '<button type="button" id="pickNext"' + (state.assignPickPage >= totalPages ? ' disabled' : '') + ' aria-label="Halaman staging berikutnya">›</button>';
@@ -1743,15 +1882,36 @@ function renderAssignPanel() {
     });
   }
 
-  $('#pickList').innerHTML = pageItems.length ? pageItems.map((area) => {
+  const listEl = $('#pickList');
+  const checkedMap = state.assignPickChecked || {};
+  listEl.classList.toggle('checklist', checklistMode);
+  const areaInfoHtml = (area) => {
     const people = runnerCandidates_(area.name).map((person) => person.name);
-    return '<div class="pick-row' + (state.assignArea === area.name ? ' active' : '') + '">' +
-      '<div><span class="pick-name">' + escapeHtml(area.name) + '</span><span class="pick-badge">' + formatNumber(area.open) + ' task terbuka</span>' +
+    return '<span class="pick-name">' + escapeHtml(area.name) + '</span><span class="pick-badge">' + formatNumber(area.open) + ' task terbuka</span>' +
       (area.assignedTo.length ? '<span class="pick-badge">Ditugaskan ke ' + escapeHtml(area.assignedTo.join(', ')) + '</span>' : '') +
-      '<div class="pick-meta">Petugas area ini: ' + (people.length ? escapeHtml(people.join(', ')) : 'belum ada di tab Petugas') + '</div></div>' +
+      '<div class="pick-meta">Petugas area ini: ' + (people.length ? escapeHtml(people.join(', ')) : 'belum ada di tab Petugas') + '</div>';
+  };
+  listEl.innerHTML = pageItems.length ? pageItems.map((area) => {
+    const info = areaInfoHtml(area);
+    if (checklistMode) {
+      const on = Boolean(checkedMap[area.name]);
+      return '<div class="pick-row pick-check' + (on ? ' active' : '') + '" data-pick-row="' + escapeHtml(area.name) + '">' +
+        '<label class="pick-checkbox-row"><input type="checkbox" data-pick-check="' + escapeHtml(area.name) + '"' + (on ? ' checked' : '') + '><span>' + info + '</span></label>' +
+        '<button type="button" class="secondary pick-detail-btn" data-pick="' + escapeHtml(area.name) + '">Bagi tugas</button></div>';
+    }
+    return '<div class="pick-row' + (state.assignArea === area.name ? ' active' : '') + '">' +
+      '<div>' + info + '</div>' +
       '<button type="button" class="assign-btn" data-pick="' + escapeHtml(area.name) + '">Bagi tugas</button></div>';
-  }).join('') : '<div class="pick-meta">Tidak ada staging' + (state.letter ? ' yang mendekati huruf ' + escapeHtml(state.letter) : '') + (state.assignSearch ? ' untuk pencarian "' + escapeHtml(state.assignSearch) + '"' : '') + '.</div>';
-  $('#pickList').querySelectorAll('.assign-btn').forEach((button) => button.addEventListener('click', () => {
+  }).join('') : '<div class="pick-meta">Tidak ada staging' + (state.letter ? ' yang diawali huruf ' + escapeHtml(state.letter) : '') + (state.assignSearch ? ' untuk pencarian "' + escapeHtml(state.assignSearch) + '"' : '') + '.</div>';
+  listEl.querySelectorAll('[data-pick-check]').forEach((input) => input.addEventListener('change', () => {
+    if (input.checked) checkedMap[input.dataset.pickCheck] = true;
+    else delete checkedMap[input.dataset.pickCheck];
+    state.assignPickChecked = checkedMap;
+    const row = input.closest('.pick-row');
+    if (row) row.classList.toggle('active', input.checked);
+    renderPickBulk_();
+  }));
+  listEl.querySelectorAll('[data-pick]').forEach((button) => button.addEventListener('click', () => {
     if (state.assignArea === button.dataset.pick) {
       state.assignArea = '';
       state.assignTasks = null;
@@ -1765,6 +1925,7 @@ function renderAssignPanel() {
     renderAssignPanel();
     loadStagingTasks(state.assignArea);
   }));
+  renderPickBulk_();
 
   const box = $('#assignBox');
   const noticeHtml = () => state.assignNotice ? '<div class="assign-notice">✔ ' + escapeHtml(state.assignNotice) + '</div>' : '';
@@ -2123,6 +2284,11 @@ function enterApp(session) {
   state.assignNotice = '';
   state.assignDeadline = '';
   state.assignBusy = false;
+  state.assignPickChecked = {};
+  state.pickRunnerOpsId = '';
+  state.pickNotice = '';
+  state.pickNoticeIsError = false;
+  state.pickBusy = false;
   state.checkedByMe = false;
   syncCheckedByButton();
   if (session.role === 'runner') {
@@ -2152,6 +2318,9 @@ function handleAuthLost(message) {
   state.assignTasks = null;
   state.assignNotice = '';
   state.assignArea = '';
+  state.assignPickChecked = {};
+  state.pickNotice = '';
+  state.pickBusy = false;
   state.runnerTab = 'area';
   state.checkedByMe = false;
   state.checkerName = undefined;
@@ -2169,6 +2338,9 @@ function logout() {
   state.assignTasks = null;
   state.assignNotice = '';
   state.assignArea = '';
+  state.assignPickChecked = {};
+  state.pickNotice = '';
+  state.pickBusy = false;
   state.runnerTab = 'area';
   state.checkedByMe = false;
   state.checkerName = undefined;
